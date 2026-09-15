@@ -47,10 +47,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Build ${{ matrix.workspace.name }}
-        run: pnpm --filter ${{ matrix.workspace.package }} build
+        # Use turbo so workspace dependencies (core → sdk, core → cli) are
+        # built before the targeted workspace. pnpm --filter would skip them
+        # and tsc/vitest would fail to resolve the workspace import.
+        run: pnpm turbo --filter ${{ matrix.workspace.package }} build
 
       - name: Run coverage for ${{ matrix.workspace.name }}
-        run: pnpm --filter ${{ matrix.workspace.package }} test:coverage
+        run: pnpm turbo --filter ${{ matrix.workspace.package }} test:coverage
 
       - name: Post coverage report
         if: always()
