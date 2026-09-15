@@ -15,8 +15,6 @@ describe('formatGreeting', () => {
   });
 
   it('combines prefix and shout', () => {
-    expect(formatGreeting({ name: 'David', prefix: 'Howdy', shout: true })).toBe(
-      'HOWDY, DAVID!'
-    );
+    expect(formatGreeting({ name: 'David', prefix: 'Howdy', shout: true })).toBe('HOWDY, DAVID!');
   });
 });

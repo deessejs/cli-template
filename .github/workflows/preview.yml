@@ -32,8 +32,10 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @deessejs/sdk build
-      - run: pnpm --filter @deessejs/cli build
+      # Use turbo so the dependency graph is respected: the SDK depends on
+      # @deessejs/core, so core must be built first or tsc fails to resolve
+      # the workspace import. `pnpm --filter ... build` would skip core.
+      - run: pnpm turbo build
 
       - name: Publish previews to pkg.pr.new
         # Single invocation publishes both tarballs. pkg.pr.new auto-detects

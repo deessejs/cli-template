@@ -64,17 +64,17 @@ want to release, and the pipeline handles the rest.
 
 ## What's included
 
-| Layer           | What you get                                                                          | Why it matters                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| **CLI app**     | `apps/cli` — Commander-based entry point, `tsup` build with shebang + ESM + types     | Ships as an installable binary. One source of truth, one bundle path.                             |
-| **SDK library** | `packages/sdk` — ESM-only, `exports` map, separate build tsconfig, `files` allowlist  | Publishes clean. No source, tests, or configs in the tarball.                                     |
-| **Core library**| `packages/core` — private workspace, shared by SDK and CLI                            | Logic that belongs to neither consumer surface lives here. Never published.                        |
-| **Docs site**   | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
-| **Testing**     | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
-| **Releases**    | Changesets + label-gated publish workflow                                             | Semver and changelogs are decided in the PR, not at publish time.                                 |
-| **CI**          | Lint, type-check, test, build, coverage — each its own workflow, all with Turbo cache | Failures name themselves. The coverage workflow posts a PR comment with thresholds, never blocks. |
-| **Tooling**     | pnpm 10 workspaces, Turborepo v2, Prettier, ESLint 9 flat config, husky               | One command lints, types, tests, builds the whole workspace.                                      |
-| **Governance**  | 5 issue templates, PR template, CODEOWNERS, Dependabot, SECURITY.md                   | The paperwork a public repo needs, already filled in.                                             |
+| Layer            | What you get                                                                          | Why it matters                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **CLI app**      | `apps/cli` — Commander-based entry point, `tsup` build with shebang + ESM + types     | Ships as an installable binary. One source of truth, one bundle path.                             |
+| **SDK library**  | `packages/sdk` — ESM-only, `exports` map, separate build tsconfig, `files` allowlist  | Publishes clean. No source, tests, or configs in the tarball.                                     |
+| **Core library** | `packages/core` — private workspace, shared by SDK and CLI                            | Logic that belongs to neither consumer surface lives here. Never published.                       |
+| **Docs site**    | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
+| **Testing**      | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
+| **Releases**     | Changesets + label-gated publish workflow                                             | Semver and changelogs are decided in the PR, not at publish time.                                 |
+| **CI**           | Lint, type-check, test, build, coverage — each its own workflow, all with Turbo cache | Failures name themselves. The coverage workflow posts a PR comment with thresholds, never blocks. |
+| **Tooling**      | pnpm 10 workspaces, Turborepo v2, Prettier, ESLint 9 flat config, husky               | One command lints, types, tests, builds the whole workspace.                                      |
+| **Governance**   | 5 issue templates, PR template, CODEOWNERS, Dependabot, SECURITY.md                   | The paperwork a public repo needs, already filled in.                                             |
 
 ## Why this template
 
