@@ -1,11 +1,11 @@
-# Contributing to package-template
+# Contributing to cli-template
 
 Thank you for your interest in contributing to this project!
 
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/package-template.git`
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/cli-template.git`
 3. Install dependencies: `pnpm install`
 4. Create a feature branch: `git checkout -b feature/your-feature-name`
 
@@ -25,7 +25,7 @@ If you are improving the template:
 
 If you cloned this template to start a new project and found an issue or have a feature idea:
 
-- **Create an issue** on the template repository: https://github.com/deessejs/package-template/issues
+- **Create an issue** on the template repository: https://github.com/deessejs/cli-template/issues
 - Use the appropriate issue template for your report
 
 ## Branching Strategy
@@ -67,13 +67,13 @@ Run tests before submitting a PR:
 ```bash
 pnpm test           # Watch mode — for local development
 pnpm test:run       # Single run — for scripts and CI
-pnpm coverage       # Single run with V8 coverage — writes packages/example/coverage/
+pnpm coverage       # Single run with V8 coverage — writes packages/sdk/coverage/
 ```
 
 The coverage workflow posts a PR comment with line/branch/function coverage and a
 visual status (🟢 / 🟠 / 🔴). It never blocks the PR — even a failure _only_ shows
 a red icon. To inspect the full HTML report locally, open
-`packages/example/coverage/index.html` in your browser.
+`packages/sdk/coverage/index.html` in your browser.
 
 ## Pull Request Process
 

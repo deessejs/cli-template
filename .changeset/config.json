@@ -7,7 +7,7 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["web"],
+  "ignore": ["web", "core"],
   "snapshot": {
     "useCalculatedVersion": true,
     "prereleaseTemplate": "{tag}"

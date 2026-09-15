@@ -15,7 +15,10 @@ permissions:
 
 jobs:
   preview:
-    name: Publish preview tarball
+    # pkg.pr.new explicitly recommends running the publish command *once* per
+    # workflow with both packages, not once per workspace — see the upstream
+    # README: https://github.com/stackblitz-labs/pkg.pr.new#publish-packages
+    name: Publish preview tarballs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +32,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @deessejs/example build
+      # Use turbo so the dependency graph is respected: the SDK depends on
+      # @template/core, so core must be built first or tsc fails to resolve
+      # the workspace import. `pnpm --filter ... build` would skip core.
+      - run: pnpm turbo build
 
-      - name: Publish preview to pkg.pr.new
-        run: pnpm exec pkg-pr-new publish './packages/example'
+      - name: Publish previews to pkg.pr.new
+        # Single invocation publishes both tarballs. pkg.pr.new auto-detects
+        # the workspaces from each manifest under the given paths.
+        run: pnpm exec pkg-pr-new publish './packages/sdk' './apps/cli'

@@ -1,15 +1,15 @@
 {
-  "name": "package-template",
+  "name": "cli-template",
   "version": "1.0.0",
-  "description": "TypeScript package template",
+  "description": "TypeScript CLI template (CLI app + SDK library + docs site)",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deessejs/package-template.git"
+    "url": "git+https://github.com/deessejs/cli-template.git"
   },
-  "homepage": "https://github.com/deessejs/package-template#readme",
+  "homepage": "https://github.com/deessejs/cli-template#readme",
   "bugs": {
-    "url": "https://github.com/deessejs/package-template/issues"
+    "url": "https://github.com/deessejs/cli-template/issues"
   },
   "license": "MIT",
   "scripts": {

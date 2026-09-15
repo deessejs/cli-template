@@ -66,10 +66,10 @@ For each publishable package in the monorepo:
 
 ## Setup after `pnpm setup`
 
-`pnpm setup` renames the publishable package (for example,`@deessejs/example` →
-`@your-scope/your-package`). The workflow file name doesn't change, but
-the **package** it publishes changes, so the trusted publisher config on
-npmjs.com must be updated:
+`pnpm setup` renames the publishable workspaces (for example,`@template/sdk` →
+`@your-scope/your-sdk` and `@template/cli` → `@your-scope/your-cli`). The
+workflow file name doesn't change, but the **packages** it publishes change, so
+the trusted publisher config on npmjs.com must be updated for each new package:
 
 - Go to https://www.npmjs.com/package/`<new-scope>/<new-package>`/access.
 - Add a trusted publisher entry as in step 5 above, pointing at the same
@@ -141,7 +141,8 @@ from a fork PR. The standard solution is to publish from `push` events
 After the first canary publish from `staging`:
 
 ```bash
-npm view @scope/example@canary --json | jq '.dist, .distTags'
+npm view @scope/sdk@canary --json | jq '.dist, .distTags'
+npm view @scope/cli@canary --json | jq '.dist, .distTags'
 ```
 
 The `dist` field should contain a `tarball` URL. The `distTags` should
@@ -151,7 +152,8 @@ npmjs.com should display a green "provenance" badge.
 After the first stable publish from `main`:
 
 ```bash
-npm view @scope/example dist-tags
+npm view @scope/sdk dist-tags
+npm view @scope/cli dist-tags
 ```
 
 Should show `latest` pointing at the new stable version, and `canary`

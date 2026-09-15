@@ -1,7 +1,7 @@
 # Release process
 
 This directory documents the release engineering process for the
-`package-template` monorepo. It's the entry point for new maintainers
+`cli-template` monorepo. It's the entry point for new maintainers
 and contributors who need to understand how a code change becomes a
 published artifact on npm.
 

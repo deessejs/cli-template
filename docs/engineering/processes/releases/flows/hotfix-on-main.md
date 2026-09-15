@@ -52,7 +52,8 @@ affected packages. Body format:
 
 ```md
 ---
-'@scope/example': patch
+'@scope/sdk': patch
+'@scope/cli': patch
 ---
 
 [HOTFIX] or [SECURITY] one-line description of the fix.

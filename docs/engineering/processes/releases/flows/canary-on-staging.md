@@ -10,7 +10,7 @@ Every push (PR merge) to `staging` triggers a canary publish:
 4. The publishable package is published to the npm dist-tag `canary` with
    `pnpm changeset publish --tag canary --no-git-tag`.
 5. The changes for this push are now installable as
-   `npm install @scope/example@canary`.
+   `npm install @scope/sdk@canary` and `npm install @scope/cli@canary`.
 
 The canary job is **read-only on git**, no commits, no pushes. This is the
 key invariant that lets the same changeset files survive from `staging` all
@@ -74,10 +74,11 @@ only works in `pre enter` pre-release mode). Without a SHA suffix:
 2. pnpm/action-setup@v6
 3. actions/setup-node@v6 (node-version: '24.x')
 4. pnpm install --frozen-lockfile
-5. pnpm --filter @scope/example build
-6. pnpm --filter @scope/example test:run
-7. pnpm changeset version --snapshot canary
-8. pnpm changeset publish --tag canary --no-git-tag
+5. pnpm --filter @scope/sdk build
+6. pnpm --filter @scope/cli build
+7. pnpm --filter @scope/sdk test:run
+8. pnpm changeset version --snapshot canary
+9. pnpm changeset publish --tag canary --no-git-tag
    env: NPM_CONFIG_PROVENANCE=true
 ```
 
@@ -111,8 +112,9 @@ Same tool, no action wrapper, no PR creation.
 ## What gets published
 
 Only packages that are neither `private` nor in the `ignore` list of
-`.changeset/config.json`. Today, the publishable package is `@scope/example`
-(named `@deessejs/example` in the template, renamed by `pnpm setup`).
+`.changeset/config.json`. Today, the publishable workspaces are `@scope/sdk`
+and `@scope/cli`
+(named `@template/sdk` and `@template/cli` in the template, renamed by `pnpm setup`).
 The docs site (`apps/web`) is `private: true` and ignored; it never reaches
 npm.
 
@@ -132,8 +134,9 @@ PR from `staging` into `main`. The `publish-stable` job runs on that merge;
 see `stable-on-main.md`. The same changeset files that produced
 `1.3.0-canary` are now consumed for the real `1.3.0` stable release.
 
-The canary tag on npm is left in place. `npm install @scope/example@canary`
-continues to resolve to the most recent canary.
+The canary tag on npm is left in place. `npm install @scope/sdk@canary`
+or `npm install @scope/cli@canary` continues to resolve to the most recent canary
+for each workspace.
 
 ## What happens without changesets
 
@@ -158,6 +161,8 @@ Before opening a PR against `staging`:
 After merge:
 
 - [ ] The `publish-canary` job on the merge commit completes.
-- [ ] `npm view @scope/example dist-tags` shows `canary` pointing at
+- [ ] `npm view @scope/sdk dist-tags` shows `canary` pointing at
+      `<next-version>-canary`.
+- [ ] `npm view @scope/cli dist-tags` shows `canary` pointing at
       `<next-version>-canary`.
 - [ ] Downstream consumers on `@canary` install successfully.

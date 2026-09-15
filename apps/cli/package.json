@@ -1,0 +1,63 @@
+{
+  "name": "@template/cli",
+  "version": "1.0.0",
+  "description": "Example TypeScript CLI — replace with your own command",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "template": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deessejs/cli-template.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://github.com/deessejs/cli-template#readme",
+  "bugs": {
+    "url": "https://github.com/deessejs/cli-template/issues"
+  },
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsup",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src/",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "keywords": [
+    "typescript",
+    "cli",
+    "template",
+    "commander",
+    "monorepo"
+  ],
+  "author": "Nesalia Inc. <hello@nesalia.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@template/core": "workspace:*",
+    "commander": "^15.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^25.9.1",
+    "@vitest/coverage-v8": "4.1.11",
+    "eslint": "^9.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.1.11"
+  }
+}

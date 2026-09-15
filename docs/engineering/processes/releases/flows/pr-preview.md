@@ -13,7 +13,7 @@ publishes tarballs from any branch or PR without npm authentication.
 
 ## How it differs from the other channels
 
-The package-template publishes to four distinct targets, with different
+The cli-template publishes to four distinct targets, with different
 purposes:
 
 | Channel | Triggered by                    | npm dist-tag           | Lifetime         | Audience                              |
@@ -35,8 +35,10 @@ the workflow:
 
 1. Checks out the PR's HEAD commit.
 2. Installs dependencies with frozen lockfile.
-3. Builds the publishable package (`pnpm --filter @scope/example build`).
-4. Calls `pkg-pr-new publish './packages/example'`.
+3. Builds the publishable workspaces (`pnpm --filter @scope/sdk build`, then
+   `pnpm --filter @scope/cli build`).
+4. Calls `pkg-pr-new publish './packages/sdk'` and
+   `pkg-pr-new publish './apps/cli'`.
 
 The output is a tarball published under the pkg.pr.new URL space,
 identified by the PR number and commit SHA.
