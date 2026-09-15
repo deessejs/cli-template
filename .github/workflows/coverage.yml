@@ -54,6 +54,11 @@ jobs:
 
       - name: Post coverage report
         if: always()
+        # step-security/vitest-coverage-report-action@v2 requires a
+        # StepSecurity subscription on private repositories. Failing on the
+        # comment step would mark the whole job red; we want coverage data
+        # to keep being generated. The comment step is best-effort.
+        continue-on-error: true
         uses: step-security/vitest-coverage-report-action@v2
         with:
           working-directory: ${{ matrix.workspace.path }}
