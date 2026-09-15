@@ -35,7 +35,8 @@ who pinned explicitly aren't blocked, but they see the warning.
 ## Deprecate a single version
 
 ```bash
-npm deprecate @scope/example@1.2.1 "Critical regression; use 1.2.2 instead"
+npm deprecate @scope/sdk@1.2.1 "Critical regression; use 1.2.2 instead"
+npm deprecate @scope/cli@1.2.1 "Critical regression; use 1.2.2 instead"
 ```
 
 The message should:
@@ -46,7 +47,8 @@ The message should:
 Verify with:
 
 ```bash
-npm view @scope/example@1.2.1 deprecated
+npm view @scope/sdk@1.2.1 deprecated
+npm view @scope/cli@1.2.1 deprecated
 ```
 
 The field should print the deprecation message.
@@ -57,8 +59,10 @@ When multiple versions are affected (for example,a security advisory covering
 several releases):
 
 ```bash
-npm deprecate "@scope/example@<1.2.1" "Security CVE-2024-1234; upgrade to 1.2.1+"
-npm deprecate "@scope/example@>=2.0.0 <2.1.0" "Security CVE-2024-1234; upgrade to 2.1.0+"
+npm deprecate "@scope/sdk@<1.2.1" "Security CVE-2024-1234; upgrade to 1.2.1+"
+npm deprecate "@scope/cli@<1.2.1" "Security CVE-2024-1234; upgrade to 1.2.1+"
+npm deprecate "@scope/sdk@>=2.0.0 <2.1.0" "Security CVE-2024-1234; upgrade to 2.1.0+"
+npm deprecate "@scope/cli@>=2.0.0 <2.1.0" "Security CVE-2024-1234; upgrade to 2.1.0+"
 ```
 
 Quoting the argument is required because the shell otherwise interprets
@@ -70,13 +74,15 @@ If the bad release was published to `@latest`, move the dist-tag to
 the previous good version so that fresh installs skip the bad version:
 
 ```bash
-npm dist-tag add @scope/example@1.2.0 latest
+npm dist-tag add @scope/sdk@1.2.0 latest
+npm dist-tag add @scope/cli@1.2.0 latest
 ```
 
 Verify with:
 
 ```bash
-npm view @scope/example dist-tags
+npm view @scope/sdk dist-tags
+npm view @scope/cli dist-tags
 ```
 
 This is independent of deprecating. Both are usually done together:

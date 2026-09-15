@@ -4,7 +4,7 @@ Example TypeScript CLI from [cli-template](https://github.com/deessejs/cli-templ
 
 Built with [Commander](https://github.com/tj/commander.js) and bundled with
 [tsup](https://tsup.egoist.dev/). Ships as a single ESM file with a shebang,
-so `npm install -g @deessejs/cli` exposes the `deessejs` binary.
+so `npm install -g @deessejs/cli` exposes the `deessejs` binary on `$PATH`.
 
 Replace this file with your own CLI documentation — npm renders it on the package page.
 

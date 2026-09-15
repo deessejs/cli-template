@@ -148,8 +148,8 @@ After merge:
 
 - [ ] The `publish-stable` job completes.
 - [ ] A "Version Packages" commit appears on `main`.
-- [ ] `npm view @scope/example dist-tags` shows `latest` pointing at the
-      new version.
+- [ ] `npm view @scope/sdk dist-tags` and `npm view @scope/cli dist-tags`
+      show `latest` pointing at the new version.
 - [ ] The CHANGELOG is updated.
 
 ## Rollback
@@ -158,7 +158,9 @@ A bad stable release is rolled back by:
 
 1. Publishing a new version that reverts the bad change (preferred;
    `npm unpublish` is restricted and discouraged).
-2. Marking the bad version as `npm deprecate @scope/example@1.2.1`.
+2. Marking the bad version as
+   `npm deprecate @scope/sdk@1.2.1` and
+   `npm deprecate @scope/cli@1.2.1`.
 
 There is no automatic rollback from a canary. A canary is, by design,
 ephemeral and exposed only to consumers who opt in by pinning `@canary`.

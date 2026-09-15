@@ -1,11 +1,11 @@
 ---
 name: project_type
-description: TypeScript package template for creating new packages
+description: TypeScript CLI template for creating new CLI projects (with an optional companion SDK library)
 type: project
 ---
 
-This is a TypeScript package template used as a starting point when creating new TypeScript packages.
+This is a TypeScript CLI template used as a starting point when creating new TypeScript CLI projects. It also ships a publishable SDK library under `packages/sdk/` for code that's reusable outside the CLI itself.
 
-**Why:** Provides a consistent foundation with best practices for new packages.
+**Why:** Provides a consistent foundation with best practices for new TypeScript CLI projects — Commander for the command surface, tsup for the binary bundle, Vitest for tests, Changesets for releases.
 
-**How to apply:** When creating new packages or reviewing TypeScript-related work, use this template as a reference for structure and conventions.
+**How to apply:** When creating new CLI projects or reviewing TypeScript-related work, use this template as a reference for structure and conventions.

@@ -4,7 +4,7 @@ This file provides guidance to Claude (claude.ai) about working within this code
 
 ## Project Purpose
 
-This is a **TypeScript package template**. Use this as a starting point when creating new TypeScript packages.
+This is a **TypeScript CLI template**. Use this as a starting point when creating new TypeScript CLI projects (with an optional companion SDK library).
 
 ### Working with this Template
 

@@ -30,7 +30,8 @@ before the merge button is enabled:
 - **Build**: `pnpm turbo build`
 - **Test**: `pnpm turbo test:run`
 - **Coverage**: `pnpm turbo test:coverage` (non-blocking; comment-only)
-- **Publish Dry Run**: `pnpm --filter @scope/example exec npm pack --dry-run`
+- **Publish Dry Run**: `pnpm --filter @scope/sdk exec npm pack --dry-run` and
+  `pnpm --filter @scope/cli exec npm pack --dry-run`
 - **Vale**: docs lint via `vale-cli/vale-action@v3`
 
 The `Coverage` job is configured to comment but never block; see

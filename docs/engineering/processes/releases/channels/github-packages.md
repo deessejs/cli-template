@@ -89,12 +89,18 @@ publish-gh-packages:
         scope: '<your-github-org>'
 
     - run: pnpm install --frozen-lockfile
-    - run: pnpm --filter @scope/example build
-    - run: pnpm --filter @scope/example test:run
+    - run: pnpm --filter @scope/sdk build
+    - run: pnpm --filter @scope/sdk test:run
+    - run: pnpm --filter @scope/cli build
+    - run: pnpm --filter @scope/cli test:run
 
     - name: Publish to GitHub Packages
       run: |
-        pnpm --filter @scope/example exec npm publish \
+        pnpm --filter @scope/sdk exec npm publish \
+          --registry=https://npm.pkg.github.com \
+          --tag latest \
+          --provenance
+        pnpm --filter @scope/cli exec npm publish \
           --registry=https://npm.pkg.github.com \
           --tag latest \
           --provenance
@@ -117,9 +123,9 @@ Three things to notice:
 
 ## What gets mirrored
 
-Only the publishable package. Today that's
-`packages/sdk` and `apps/cli`. The docs site (`apps/web`) is `private: true`
-and `pnpm changeset publish` skips it automatically.
+Only the publishable workspaces. Today those are `packages/sdk`
+and `apps/cli`. The docs site (`apps/web`) is `private: true` and
+`pnpm changeset publish` skips it automatically.
 
 The GitHub Packages copy lives in the GitHub organization's npm
 namespace:

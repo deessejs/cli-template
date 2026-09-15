@@ -69,7 +69,8 @@ give consumers a migration window.
 ## Deprecation messages on npm
 
 When a published version is known to be broken or unsafe, mark it with
-`npm deprecate @scope/example@"<1.2.1" "reason"`. The message should:
+`npm deprecate @scope/sdk@"<1.2.1" "reason"` (and the same for
+`@scope/cli`). The message should:
 
 - Identify the affected version range using a semver range (for example,
   `<1.2.1`, `>=1.0.0 <1.2.0`).
