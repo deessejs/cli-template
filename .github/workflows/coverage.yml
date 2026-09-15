@@ -28,10 +28,10 @@ jobs:
       matrix:
         workspace:
           - name: SDK
-            package: @deessejs/sdk
+            package: '@deessejs/sdk'
             path: packages/sdk
           - name: CLI
-            package: @deessejs/cli
+            package: '@deessejs/cli'
             path: apps/cli
     steps:
       - uses: actions/checkout@v4
