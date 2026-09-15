@@ -14,8 +14,11 @@ permissions:
   contents: read
 
 jobs:
-  preview-sdk:
-    name: Preview SDK tarball
+  preview:
+    # pkg.pr.new explicitly recommends running the publish command *once* per
+    # workflow with both packages, not once per workspace — see the upstream
+    # README: https://github.com/stackblitz-labs/pkg.pr.new#publish-packages
+    name: Publish preview tarballs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,26 +33,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @deessejs/sdk build
-
-      - name: Publish SDK preview to pkg.pr.new
-        run: pnpm exec pkg-pr-new publish './packages/sdk'
-
-  preview-cli:
-    name: Preview CLI tarball
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @deessejs/cli build
 
-      - name: Publish CLI preview to pkg.pr.new
-        run: pnpm exec pkg-pr-new publish './apps/cli'
+      - name: Publish previews to pkg.pr.new
+        # Single invocation publishes both tarballs. pkg.pr.new auto-detects
+        # the workspaces from each manifest under the given paths.
+        run: pnpm exec pkg-pr-new publish './packages/sdk' './apps/cli'
