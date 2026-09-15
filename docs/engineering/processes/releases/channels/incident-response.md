@@ -98,7 +98,7 @@ outage.
 ### Wrong package name published
 
 **Symptoms**: A canary or stable version appears under an unexpected
-package name (for example,`@deessejs/example` after `pnpm setup` renamed it).
+package name (for example,`@deessejs/sdk` after `pnpm setup` renamed it).
 
 **Likely cause**: `pnpm setup` didn't update the trusted publisher
 config on npmjs.com. The publish still succeeds because OIDC
@@ -164,7 +164,9 @@ which can break consumers who pinned to it.
 The standard rollback:
 
 ```bash
-npm deprecate @scope/example@1.2.1 "Critical bug; use 1.2.2 instead"
+npm deprecate @scope/sdk@1.2.1 "Critical bug; use 1.2.2 instead"
+# or for the CLI binary
+npm deprecate @scope/cli@1.2.1 "Critical bug; use 1.2.2 instead"
 ```
 
 Then ship a new version (1.2.2 or 1.3.0 depending on the nature of the

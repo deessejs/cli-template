@@ -103,6 +103,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo build
 
-      # Catches a broken `files` allowlist or exports map before it ships.
-      - name: Inspect package contents
-        run: pnpm --filter @deessejs/example exec npm pack --dry-run
+      # Catches a broken `files` allowlist or exports/bin map before it ships.
+      - name: Inspect SDK tarball
+        run: pnpm --filter @deessejs/sdk exec npm pack --dry-run
+
+      # And the CLI — its `bin` field must point at a real built file.
+      - name: Inspect CLI tarball
+        run: pnpm --filter @deessejs/cli exec npm pack --dry-run

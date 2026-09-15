@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  preview:
-    name: Publish preview tarball
+  preview-sdk:
+    name: Preview SDK tarball
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,27 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @deessejs/example build
+      - run: pnpm --filter @deessejs/sdk build
 
-      - name: Publish preview to pkg.pr.new
-        run: pnpm exec pkg-pr-new publish './packages/example'
+      - name: Publish SDK preview to pkg.pr.new
+        run: pnpm exec pkg-pr-new publish './packages/sdk'
+
+  preview-cli:
+    name: Preview CLI tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @deessejs/cli build
+
+      - name: Publish CLI preview to pkg.pr.new
+        run: pnpm exec pkg-pr-new publish './apps/cli'

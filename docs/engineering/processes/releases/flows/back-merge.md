@@ -205,7 +205,7 @@ git log --oneline staging --grep='hotfix/\|HOTFIX\|hotfix:' -n 5
 git ls-tree --name-only -r staging -- .changeset/ | sort
 
 # Confirm the version on staging is at or above the hotfix version.
-git show staging:packages/example/package.json | jq .version
+git show staging:packages/sdk/package.json | jq .version
 # Should be "1.2.2" or higher (no canary suffix).
 ```
 

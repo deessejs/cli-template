@@ -1,19 +1,15 @@
 {
-  "name": "@deessejs/example",
+  "name": "@deessejs/cli",
   "version": "1.0.0",
-  "description": "Example TypeScript package",
+  "description": "Example TypeScript CLI — replace with your own command",
   "type": "module",
   "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+  "bin": {
+    "deessejs": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "sideEffects": false,
   "publishConfig": {
@@ -24,34 +20,41 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deessejs/package-template.git",
-    "directory": "packages/example"
+    "url": "git+https://github.com/deessejs/cli-template.git",
+    "directory": "apps/cli"
   },
-  "homepage": "https://github.com/deessejs/package-template#readme",
+  "homepage": "https://github.com/deessejs/cli-template#readme",
   "bugs": {
-    "url": "https://github.com/deessejs/package-template/issues"
+    "url": "https://github.com/deessejs/cli-template/issues"
   },
   "scripts": {
     "test": "vitest",
     "test:run": "vitest run",
     "coverage": "vitest run --coverage",
     "test:coverage": "vitest run --coverage",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsup",
     "type-check": "tsc --noEmit",
     "lint": "eslint src/",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "keywords": [
     "typescript",
+    "cli",
     "template",
+    "commander",
     "monorepo"
   ],
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
+  "dependencies": {
+    "commander": "^15.0.0"
+  },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@types/node": "^25.9.1",
     "@vitest/coverage-v8": "4.1.11",
     "eslint": "^9.0.0",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.0.0",
     "vitest": "^4.1.11"

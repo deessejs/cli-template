@@ -27,10 +27,10 @@ jobs:
         if: steps.check.outputs.configured == 'false'
         run: |
           {
-            echo "## ⚠️  This repo still matches the package-template defaults"
+            echo "## ⚠️  This repo still matches the cli-template defaults"
             echo ""
-            echo "You cloned \`deessejs/package-template\`. Run \`pnpm setup\` to set your"
-            echo "package name and GitHub repo, then commit the \`.setup-done\` marker."
+            echo "You cloned \`deessejs/cli-template\`. Run \`pnpm setup\` to set your"
+            echo "SDK + CLI names and GitHub repo, then commit the \`.setup-done\` marker."
             echo ""
             echo "After \`pnpm setup\`, this banner disappears on the next push to \`main\`."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -118,7 +118,7 @@ Three things to notice:
 ## What gets mirrored
 
 Only the publishable package. Today that's
-`packages/example`. The docs site (`apps/web`) is `private: true`
+`packages/sdk` and `apps/cli`. The docs site (`apps/web`) is `private: true`
 and `pnpm changeset publish` skips it automatically.
 
 The GitHub Packages copy lives in the GitHub organization's npm
