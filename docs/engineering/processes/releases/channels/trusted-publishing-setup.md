@@ -66,8 +66,8 @@ For each publishable package in the monorepo:
 
 ## Setup after `pnpm setup`
 
-`pnpm setup` renames the publishable workspaces (for example,`@deessejs/sdk` →
-`@your-scope/your-sdk` and `@deessejs/cli` → `@your-scope/your-cli`). The
+`pnpm setup` renames the publishable workspaces (for example,`@template/sdk` →
+`@your-scope/your-sdk` and `@template/cli` → `@your-scope/your-cli`). The
 workflow file name doesn't change, but the **packages** it publishes change, so
 the trusted publisher config on npmjs.com must be updated for each new package:
 

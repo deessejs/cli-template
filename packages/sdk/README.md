@@ -1,4 +1,4 @@
-# @deessejs/sdk
+# @template/sdk
 
 Example TypeScript SDK library from [cli-template](https://github.com/deessejs/cli-template).
 Ship code that's reusable outside the CLI itself, or that downstream consumers can
@@ -9,13 +9,13 @@ Replace this file with your own SDK documentation — npm renders it on the pack
 ## Install
 
 ```bash
-pnpm add @deessejs/sdk
+pnpm add @template/sdk
 ```
 
 ## Usage
 
 ```ts
-import { helloWorld } from '@deessejs/sdk';
+import { helloWorld } from '@template/sdk';
 
 helloWorld(); // 'Hello, World!'
 ```

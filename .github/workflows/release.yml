@@ -37,9 +37,9 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @deessejs/sdk build
-      - run: pnpm --filter @deessejs/cli build
-      - run: pnpm --filter @deessejs/sdk test:run
+      - run: pnpm --filter @template/sdk build
+      - run: pnpm --filter @template/cli build
+      - run: pnpm --filter @template/sdk test:run
 
       - name: Snapshot-version packages
         run: pnpm changeset version --snapshot canary

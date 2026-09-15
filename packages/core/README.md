@@ -1,4 +1,4 @@
-# @deessejs/core
+# @template/core
 
 Internal core library shared by `packages/sdk` and `apps/cli`. **Never published.**
 This package holds logic that doesn't belong to either consumer-facing workspace:

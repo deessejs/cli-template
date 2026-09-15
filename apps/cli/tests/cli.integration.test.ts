@@ -17,7 +17,7 @@ interface RunResult {
 async function runCli(args: string[]): Promise<RunResult> {
   if (!existsSync(binaryPath)) {
     throw new Error(
-      `Binary not built. Run "pnpm --filter @deessejs/cli build" first (looked at ${binaryPath}).`
+      `Binary not built. Run "pnpm --filter @template/cli build" first (looked at ${binaryPath}).`
     );
   }
   return new Promise((resolve, reject) => {

@@ -114,7 +114,7 @@ Same tool, no action wrapper, no PR creation.
 Only packages that are neither `private` nor in the `ignore` list of
 `.changeset/config.json`. Today, the publishable workspaces are `@scope/sdk`
 and `@scope/cli`
-(named `@deessejs/sdk` and `@deessejs/cli` in the template, renamed by `pnpm setup`).
+(named `@template/sdk` and `@template/cli` in the template, renamed by `pnpm setup`).
 The docs site (`apps/web`) is `private: true` and ignored; it never reaches
 npm.
 

@@ -105,8 +105,8 @@ jobs:
 
       # Catches a broken `files` allowlist or exports/bin map before it ships.
       - name: Inspect SDK tarball
-        run: pnpm --filter @deessejs/sdk exec npm pack --dry-run
+        run: pnpm --filter @template/sdk exec npm pack --dry-run
 
       # And the CLI — its `bin` field must point at a real built file.
       - name: Inspect CLI tarball
-        run: pnpm --filter @deessejs/cli exec npm pack --dry-run
+        run: pnpm --filter @template/cli exec npm pack --dry-run

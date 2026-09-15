@@ -1,6 +1,6 @@
 ---
-'@deessejs/sdk': minor
-'@deessejs/cli': minor
+'@template/sdk': minor
+'@template/cli': minor
 ---
 
 Rebrand the template from `package-template` to `cli-template`, rename

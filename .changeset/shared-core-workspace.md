@@ -1,6 +1,6 @@
 ---
-'@deessejs/sdk': minor
-'@deessejs/cli': minor
+'@template/sdk': minor
+'@template/cli': minor
 ---
 
 Introduce a shared `packages/core` workspace that holds logic reused by
@@ -9,5 +9,5 @@ both the SDK library and the CLI. `core` is a private workspace
 SDK and the CLI surface it.
 
 `packages/sdk`'s `helloWorld` and `apps/cli`'s `greet` now both go
-through `formatGreeting` from `@deessejs/core`, so the two surfaces
+through `formatGreeting` from `@template/core`, so the two surfaces
 stay byte-for-byte identical for the same input.

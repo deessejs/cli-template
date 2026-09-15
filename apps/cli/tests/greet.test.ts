@@ -27,28 +27,28 @@ function makeProgram(): Command {
 describe('greet command', () => {
   it('greet David prints "Hello, David!"', () => {
     const out = captureStdout(() => {
-      makeProgram().parse(['node', 'deessejs', 'greet', 'David']);
+      makeProgram().parse(['node', 'template', 'greet', 'David']);
     });
     expect(out).toBe('Hello, David!\n');
   });
 
   it('--shout uppercases the output', () => {
     const out = captureStdout(() => {
-      makeProgram().parse(['node', 'deessejs', 'greet', 'david', '--shout']);
+      makeProgram().parse(['node', 'template', 'greet', 'david', '--shout']);
     });
     expect(out).toBe('HELLO, DAVID!\n');
   });
 
   it('--prefix changes the greeting', () => {
     const out = captureStdout(() => {
-      makeProgram().parse(['node', 'deessejs', 'greet', 'David', '--prefix', 'Hi']);
+      makeProgram().parse(['node', 'template', 'greet', 'David', '--prefix', 'Hi']);
     });
     expect(out).toBe('Hi, David!\n');
   });
 
   it('-p short flag also changes the prefix', () => {
     const out = captureStdout(() => {
-      makeProgram().parse(['node', 'deessejs', 'greet', 'David', '-p', 'Howdy']);
+      makeProgram().parse(['node', 'template', 'greet', 'David', '-p', 'Howdy']);
     });
     expect(out).toBe('Howdy, David!\n');
   });

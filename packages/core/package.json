@@ -1,5 +1,5 @@
 {
-  "name": "@deessejs/core",
+  "name": "@template/core",
   "version": "0.0.0",
   "description": "Internal core library shared between the SDK and the CLI — never published",
   "private": true,

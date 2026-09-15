@@ -6,7 +6,7 @@ import { getVersion } from './version.js';
 export function buildProgram(): Command {
   const program = new Command();
   program
-    .name('deessejs')
+    .name('template')
     .description('Example CLI from cli-template — replace with your own commands')
     .version(getVersion());
 

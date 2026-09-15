@@ -98,7 +98,7 @@ outage.
 ### Wrong package name published
 
 **Symptoms**: A canary or stable version appears under an unexpected
-package name (for example,`@deessejs/sdk` after `pnpm setup` renamed it).
+package name (for example,`@template/sdk` after `pnpm setup` renamed it).
 
 **Likely cause**: `pnpm setup` didn't update the trusted publisher
 config on npmjs.com. The publish still succeeds because OIDC

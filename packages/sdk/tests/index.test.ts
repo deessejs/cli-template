@@ -7,7 +7,7 @@ describe('helloWorld', () => {
   });
 });
 
-describe('formatGreeting (re-exported from @deessejs/core)', () => {
+describe('formatGreeting (re-exported from @template/core)', () => {
   it('passes options through to core', () => {
     expect(formatGreeting({ name: 'David', prefix: 'Hi', shout: true })).toBe('HI, DAVID!');
   });

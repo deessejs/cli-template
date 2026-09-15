@@ -1,11 +1,11 @@
 {
-  "name": "@deessejs/cli",
+  "name": "@template/cli",
   "version": "1.0.0",
   "description": "Example TypeScript CLI — replace with your own command",
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
-    "deessejs": "./dist/index.js"
+    "template": "./dist/index.js"
   },
   "files": [
     "dist",
@@ -47,7 +47,7 @@
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
   "dependencies": {
-    "@deessejs/core": "workspace:*",
+    "@template/core": "workspace:*",
     "commander": "^15.0.0"
   },
   "devDependencies": {

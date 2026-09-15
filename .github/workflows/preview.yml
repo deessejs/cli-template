@@ -33,7 +33,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       # Use turbo so the dependency graph is respected: the SDK depends on
-      # @deessejs/core, so core must be built first or tsc fails to resolve
+      # @template/core, so core must be built first or tsc fails to resolve
       # the workspace import. `pnpm --filter ... build` would skip core.
       - run: pnpm turbo build
 

@@ -1,5 +1,5 @@
 ---
-'@deessejs/sdk': minor
+'@template/sdk': minor
 ---
 
 Add `pnpm setup` for one-shot SDK + CLI rename, `pkg.pr.new` preview

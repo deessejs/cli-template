@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { formatGreeting } from '@deessejs/core';
+import { formatGreeting } from '@template/core';
 
 export function registerGreet(program: Command): void {
   program

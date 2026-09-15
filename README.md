@@ -112,9 +112,9 @@ Run from the repo root.
 Scoped to a single workspace:
 
 ```bash
-pnpm --filter @deessejs/sdk build
-pnpm --filter @deessejs/cli build
-pnpm --filter @deessejs/sdk test
+pnpm --filter @template/sdk build
+pnpm --filter @template/cli build
+pnpm --filter @template/sdk test
 pnpm --filter web dev
 ```
 
@@ -162,7 +162,7 @@ To depend on it from another workspace package:
 ```json
 {
   "dependencies": {
-    "@deessejs/my-sdk": "workspace:*"
+    "@template/my-sdk": "workspace:*"
   }
 }
 ```

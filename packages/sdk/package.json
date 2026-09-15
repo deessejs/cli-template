@@ -1,5 +1,5 @@
 {
-  "name": "@deessejs/sdk",
+  "name": "@template/sdk",
   "version": "1.0.0",
   "description": "Example TypeScript SDK library — replace with your own library",
   "type": "module",
@@ -49,7 +49,7 @@
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
   "dependencies": {
-    "@deessejs/core": "workspace:*"
+    "@template/core": "workspace:*"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
