@@ -48,6 +48,9 @@
   ],
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
+  "dependencies": {
+    "@deessejs/core": "workspace:*"
+  },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "@vitest/coverage-v8": "4.1.11",

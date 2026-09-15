@@ -1,4 +1,5 @@
 import type { Command } from 'commander';
+import { formatGreeting } from '@deessejs/core';
 
 export function registerGreet(program: Command): void {
   program
@@ -7,9 +8,11 @@ export function registerGreet(program: Command): void {
     .option('-s, --shout', 'Uppercase the greeting')
     .option('-p, --prefix <prefix>', 'Override the greeting prefix', 'Hello')
     .action((name: string, options: { shout?: boolean; prefix?: string }) => {
-      const prefix = options.prefix ?? 'Hello';
-      const message = `${prefix}, ${name}!`;
-      const out = options.shout ? message.toUpperCase() : message;
-      process.stdout.write(`${out}\n`);
+      const message = formatGreeting({
+        name,
+        prefix: options.prefix,
+        shout: options.shout,
+      });
+      process.stdout.write(`${message}\n`);
     });
 }

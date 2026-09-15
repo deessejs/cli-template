@@ -47,6 +47,7 @@
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
   "dependencies": {
+    "@deessejs/core": "workspace:*",
     "commander": "^15.0.0"
   },
   "devDependencies": {

@@ -68,6 +68,7 @@ want to release, and the pipeline handles the rest.
 | --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | **CLI app**     | `apps/cli` — Commander-based entry point, `tsup` build with shebang + ESM + types     | Ships as an installable binary. One source of truth, one bundle path.                             |
 | **SDK library** | `packages/sdk` — ESM-only, `exports` map, separate build tsconfig, `files` allowlist  | Publishes clean. No source, tests, or configs in the tarball.                                     |
+| **Core library**| `packages/core` — private workspace, shared by SDK and CLI                            | Logic that belongs to neither consumer surface lives here. Never published.                        |
 | **Docs site**   | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
 | **Testing**     | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
 | **Releases**    | Changesets + label-gated publish workflow                                             | Semver and changelogs are decided in the PR, not at publish time.                                 |
@@ -127,6 +128,9 @@ pnpm --filter web dev
 │       ├── content/docs/     # Your MDX pages
 │       └── src/app/          # Routes, incl. llms.txt and OG image generation
 ├── packages/
+│   ├── core/                 # Internal core library — private, never published
+│   │   ├── src/              # Shared logic (formatGreeting, etc.)
+│   │   └── tests/            # Vitest suites
 │   └── sdk/                  # The publishable SDK library — rename this
 │       ├── src/              # Source
 │       ├── tests/            # Vitest suites (outside src so dist/ stays clean)
@@ -234,6 +238,7 @@ build time, so LLM crawlers get your docs as plain text with no extra setup.
 ## Architecture notes
 
 - **Two tsconfigs per SDK workspace, on purpose.** `tsconfig.json` is `noEmit` for your editor and `type-check`. `tsconfig.build.json` emits to `dist/` and excludes tests, so test files never reach the tarball.
+- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK and the CLI both consume it via `workspace:*`, so the rename done by `pnpm setup` never touches its `package.json`.
 - **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang, sourcemaps, and `.d.ts`. The bin field in `package.json` points at that file.
 - **ESM only.** The SDK `exports` map declares `import` and `types`, with no CommonJS fallback. If you need CJS consumers, add a bundler — `tsc` alone won't produce a dual build.
 - **`files`, not `.npmignore`.** Each workspace allowlists what ships. New files are excluded by default, which is the safe direction to be wrong in.
