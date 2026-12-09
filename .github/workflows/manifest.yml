@@ -26,11 +26,12 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      # Use the strict V1 parser that DeesseJS CLI users run against templates.
-      - name: Validate deesse-template.json with the DeesseJS CLI
+      - name: Fetch the official V1 schema
         env:
-          TEMPLATE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+          TEMPLATE_V1_SCHEMA: https://raw.githubusercontent.com/deessejs/deessejs/main/packages/registry/schema/template/v1.json
         run: >-
-          npx --yes --package=@deessejs/cli@3.6.1 deessejs template info
-          "https://github.com/${GITHUB_REPOSITORY}"
-          --ref "$TEMPLATE_REF" --refresh --json
+          curl --fail --silent --show-error --location "$TEMPLATE_V1_SCHEMA"
+          --output "$RUNNER_TEMP/template-v1.json"
+
+      - name: Validate deesse-template.json against the official V1 schema
+        run: npx --yes ajv-cli@5.0.0 validate -s "$RUNNER_TEMP/template-v1.json" -d deesse-template.json
