@@ -11,9 +11,7 @@
   "source": {
     "repo": "deessejs/cli-template"
   },
-  "includes": [
-    "**/*"
-  ],
+  "includes": ["**/*"],
   "excludes": [
     "deesse-template.json",
     ".claude/settings.local.json",
@@ -53,10 +51,5 @@
     "**/.env.test"
   ],
   "category": "cli",
-  "labels": [
-    "cli",
-    "typescript",
-    "pnpm",
-    "sdk"
-  ]
+  "labels": ["cli", "typescript", "pnpm", "sdk"]
 }
