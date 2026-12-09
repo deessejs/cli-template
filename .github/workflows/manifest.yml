@@ -34,4 +34,4 @@ jobs:
           --output "$RUNNER_TEMP/template-v1.json"
 
       - name: Validate deesse-template.json against the official V1 schema
-        run: npx --yes ajv-cli@5.0.0 validate -s "$RUNNER_TEMP/template-v1.json" -d deesse-template.json
+        run: npx --yes ajv-cli@5.0.0 --spec=draft2020 validate -s "$RUNNER_TEMP/template-v1.json" -d deesse-template.json
