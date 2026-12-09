@@ -1,30 +1,21 @@
 {
-  "$schema": "https://raw.githubusercontent.com/deessejs/deessejs/main/templates/schema/template-v2.json",
+  "$schema": "https://app.deessejs.com/schema/template/v1.json",
+  "formatVersion": 1,
   "name": "cli-template",
-  "slug": "cli-starter",
   "title": "CLI Starter",
   "description": "A TypeScript command line product with an SDK, a test suite, changesets and a publish pipeline, so you ship a tool without building the tooling.",
   "version": "1.0.0",
-  "type": "template:starter",
+  "type": "template:cli",
   "author": "DeesseJS <hello@deessejs.com>",
   "license": "MIT",
   "source": {
-    "repo": "deessejs/cli-template",
-    "ref": "main"
+    "repo": "deessejs/cli-template"
   },
-  "requires": {
-    "runtime": "node",
-    "node": ">=22",
-    "packageManager": "pnpm@10.30.3"
-  },
-  "includes": ["**"],
+  "includes": [
+    "**/*"
+  ],
   "excludes": [
-    ".changeset/*.md",
     ".claude/settings.local.json",
-    ".claude/agent-memory/**",
-    ".claude/plans/**",
-    ".claude/worktrees/**",
-    ".claude/pr-body-*.md",
     ".github/ISSUE_TEMPLATE/**",
     ".github/CODEOWNERS",
     ".github/FUNDING.yml",
@@ -36,18 +27,35 @@
     "**/.turbo/**",
     "**/coverage/**",
     "**/.DS_Store",
+    ".changeset/cli-template-rebrand.md",
+    ".changeset/initial-release.md",
+    ".changeset/preview-and-trusted-publishing.md",
+    ".changeset/shared-core-workspace.md",
+    ".changeset/smoke-test.md",
+    ".claude/agent-memory/**",
+    ".claude/plans/**",
+    ".claude/worktrees/**",
+    ".claude/pr-body-*.md",
+    ".github/workflows/manifest.yml",
+    "docs/**",
+    ".env",
     "**/.env",
-    "**/.env.*"
+    ".env.local",
+    "**/.env.local",
+    ".env.*.local",
+    "**/.env.*.local",
+    ".env.development",
+    "**/.env.development",
+    ".env.production",
+    "**/.env.production",
+    ".env.test",
+    "**/.env.test"
   ],
-  "fileTypes": {
-    "scripts/setup.mjs": "source",
-    "README.md": "doc",
-    "LICENSE": "doc",
-    "CONTRIBUTING.md": "doc",
-    "CLAUDE.md": "doc",
-    ".changeset/config.json": "config",
-    ".husky/pre-commit": "config",
-    ".github/workflows/ci.yml": "ci",
-    ".github/workflows/release.yml": "ci"
-  }
+  "category": "cli",
+  "labels": [
+    "cli",
+    "typescript",
+    "pnpm",
+    "sdk"
+  ]
 }

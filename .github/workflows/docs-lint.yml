@@ -5,13 +5,13 @@ on:
     # Only run when the docs tree or Vale config itself changes.
     # Without `paths`, every PR would spin up a Vale run even for code-only diffs.
     paths:
-      - 'docs/**/*.md'
+      - 'apps/web/content/docs/**/*.md'
       - '.vale.ini'
       - '.github/styles/**'
       - '.github/workflows/docs-lint.yml'
   push:
     paths:
-      - 'docs/**/*.md'
+      - 'apps/web/content/docs/**/*.md'
       - '.vale.ini'
       - '.github/styles/**'
       - '.github/workflows/docs-lint.yml'
@@ -49,7 +49,7 @@ jobs:
       - uses: vale-cli/vale-action@v3
         with:
           sync: true
-          files: docs
+          files: apps/web/content/docs
           # Strict: every Microsoft alert at `error` blocks the check.
           # Lower to `warning` once the baseline noise is cleaned up.
           fail_level: error
