@@ -131,16 +131,35 @@ jobs:
         working-directory: empty-dir/generated
         run: pnpm turbo build --filter="$CLI_NAME..." --filter="$SDK_NAME..."
 
-      - name: Run --help and one example command with the built binary
+      - name: Consume the built CLI from an isolated project through its real bin
         shell: bash
-        working-directory: empty-dir/generated
+        working-directory: empty-dir
         run: |
-          set -euo pipefail
-          # The bin map must point the new binary name at the built entry.
-          node -e "const b = require('./apps/cli/package.json').bin; if (!b['$BIN_NAME']) process.exit(1)"
-          node apps/cli/dist/index.js --help | tee help.txt
+          set -uo pipefail
+          # The generated package's bin map must declare the new binary name.
+          node -e "const b = require('./generated/apps/cli/package.json').bin; if (!b['$BIN_NAME']) process.exit(1)"
+
+          # A consumer outside the generated workspace, linking the built CLI
+          # package. pnpm creates the bin shim for $BIN_NAME in its .bin folder.
+          mkdir consumer
+          cd consumer
+          echo '{"name":"consumer","private":true,"version":"0.0.0"}' > package.json
+          pnpm add link:../generated/apps/cli
+          ls node_modules/.bin
+
+          pnpm exec "$BIN_NAME" --help > help.txt 2>&1
+          help_rc=$?
+          pnpm exec "$BIN_NAME" greet David > greet.txt 2>&1
+          greet_rc=$?
+
+          echo "--- $BIN_NAME --help (exit $help_rc)"
+          cat help.txt
+          echo "--- $BIN_NAME greet David (exit $greet_rc)"
+          cat greet.txt
+
+          test "$help_rc" -eq 0
+          test "$greet_rc" -eq 0
           grep -q "Usage: $BIN_NAME" help.txt
-          node apps/cli/dist/index.js greet David | tee greet.txt
           grep -qx 'Hello, David!' greet.txt
 
       - name: Summary
