@@ -120,6 +120,12 @@ jobs:
           grep -q "^      '@sample/core':$" pnpm-lock.yaml
           # npm release stays opt-in in the generated project.
           grep -q "vars.NPM_RELEASE_ENABLED == 'true'" .github/workflows/release.yml
+          # The generated README documents the same opt-in and no stale label gate.
+          grep -q 'NPM_RELEASE_ENABLED' README.md
+          if grep -qi 'label-gated' README.md; then
+            echo "::error::the generated README still describes label gating"
+            exit 1
+          fi
 
       - name: Install with the frozen lockfile
         shell: bash

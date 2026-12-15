@@ -13,8 +13,8 @@
   <a href="https://github.com/deessejs/cli-template/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/deessejs/cli-template" alt="License">
   </a>
-  <a href="https://github.com/deessejs/cli-template/actions/workflows/build.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/deessejs/cli-template/build.yml?label=CI" alt="CI">
+  <a href="https://github.com/deessejs/cli-template/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/deessejs/cli-template/ci.yml?label=CI" alt="CI">
   </a>
   <a href="https://github.com/deessejs/cli-template/stargazers">
     <img src="https://img.shields.io/github/stars/deessejs/cli-template?style=social" alt="Stars">
@@ -95,7 +95,7 @@ workflow. It runs on pull requests and on pushes to `main`, `staging` and `dev`.
 | **Core library** | `packages/core` — private workspace, shared by SDK and CLI                            | Logic that belongs to neither consumer surface lives here. Never published.                       |
 | **Docs site**    | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
 | **Testing**      | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
-| **Releases**     | Changesets + label-gated publish workflow                                             | Semver and changelogs are decided in the PR, not at publish time.                                 |
+| **Releases**     | Changesets + publish workflow, off until `NPM_RELEASE_ENABLED` is `true`              | Semver and changelogs are decided in the PR, not at publish time.                                 |
 | **CI**           | Lint, type-check, test, build, coverage — each its own workflow, all with Turbo cache | Failures name themselves. The coverage workflow posts a PR comment with thresholds, never blocks. |
 | **Tooling**      | pnpm 10 workspaces, Turborepo v2, Prettier, ESLint 9 flat config, husky               | One command lints, types, tests, builds the whole workspace.                                      |
 | **Governance**   | 5 issue templates, PR template, CODEOWNERS, Dependabot, SECURITY.md                   | The paperwork a public repo needs, already filled in.                                             |
@@ -205,9 +205,11 @@ pnpm changeset
 # 2. Open your PR as usual
 ```
 
-When the PR is ready to ship, merge it. The release workflow is fully
-automatic: it builds, tests, versions, and publishes to npm on every push
-to `main`. No labels, no manual steps.
+npm publishing is **off by default**. The `Release` workflow has two publish jobs, a canary on
+`staging` and a stable release on `main`. Each job runs only when the repository variable
+`NPM_RELEASE_ENABLED` is set to `true`. Until you set it, merges and pushes do not publish anything.
+Once it is set, the workflow versions and publishes the pending changesets on each push to the
+matching branch. It needs no label.
 
 ## Preview releases
 
