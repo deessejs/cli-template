@@ -1,0 +1,156 @@
+name: Generated project
+
+# Proves that the released DeesseJS CLI can create a project from this
+# repository at an exact ref, and that the generated project renames cleanly
+# and builds on Linux and Windows. It uses a different SDK name, CLI package
+# and binary name than the template defaults. It reads no secret and
+# publishes nothing.
+
+on:
+  pull_request:
+    branches: [main, staging, dev]
+  push:
+    branches: [main, staging, dev]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or SHA to generate from. Defaults to the triggering commit.'
+        required: false
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Pinned released generator, so the proof does not move under us.
+  DEESSEJS_CLI: '@deessejs/cli@3.6.1'
+  SDK_NAME: '@sample/northstar-sdk'
+  CLI_NAME: '@sample/northstar-cli'
+  BIN_NAME: northstar
+  REPO_SLUG: sample/northstar
+
+jobs:
+  generate:
+    name: Generate and verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Resolve the candidate ref
+        id: ref
+        shell: bash
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+          EVENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "ref=${INPUT_REF:-$EVENT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.30.3
+          run_install: false
+
+      - name: Generate the project in an empty directory with the released CLI
+        shell: bash
+        env:
+          REF: ${{ steps.ref.outputs.ref }}
+        run: |
+          set -euo pipefail
+          mkdir empty-dir
+          cd empty-dir
+          npx --yes "$DEESSEJS_CLI" template init "https://github.com/$GITHUB_REPOSITORY" \
+            --ref "$REF" --dir generated --no-install --verbose
+
+      - name: Check the generated file set
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          # Files the manifest must include.
+          test -f package.json
+          test -f pnpm-lock.yaml
+          test -f scripts/setup.mjs
+          test -f .github/workflows/release.yml
+          # Files the manifest must exclude.
+          test ! -e deesse-template.json
+          test ! -e .github/workflows/manifest.yml
+          test ! -e .github/workflows/generated-project.yml
+          test ! -e docs
+
+      - name: Rename the SDK, the CLI and the binary
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          node scripts/setup.mjs --yes \
+            --name "$SDK_NAME" --cli-name "$CLI_NAME" --bin "$BIN_NAME" --repo "$REPO_SLUG"
+
+      - name: Canary - no old names, lockfile importers moved, release off
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          # Old names must be gone from every text file. The setup script keeps
+          # the shipped names as its rename table, so it is the one exception.
+          if grep -rIn --exclude-dir=node_modules --exclude=setup.mjs \
+            -e '@template/' -e 'packages/sdk' -e 'deessejs/cli-template' .; then
+            echo "::error::old template names remain in the generated project"
+            exit 1
+          fi
+          # The binary name must be the new one, not the template default.
+          if grep -q "\.name('template')" apps/cli/src/program.ts; then
+            echo "::error::the CLI still declares the template binary name"
+            exit 1
+          fi
+          # Lockfile importers follow the directory move and the new core name.
+          grep -q '^  packages/northstar-sdk:$' pnpm-lock.yaml
+          if grep -q '^  packages/sdk:' pnpm-lock.yaml; then
+            echo "::error::pnpm-lock.yaml still has the packages/sdk importer"
+            exit 1
+          fi
+          grep -q "^      '@sample/core':$" pnpm-lock.yaml
+          # npm release stays opt-in in the generated project.
+          grep -q "vars.NPM_RELEASE_ENABLED == 'true'" .github/workflows/release.yml
+
+      - name: Install with the frozen lockfile
+        shell: bash
+        working-directory: empty-dir/generated
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the SDK and the CLI
+        shell: bash
+        working-directory: empty-dir/generated
+        run: pnpm turbo build --filter="$CLI_NAME..." --filter="$SDK_NAME..."
+
+      - name: Run --help and one example command with the built binary
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          # The bin map must point the new binary name at the built entry.
+          node -e "const b = require('./apps/cli/package.json').bin; if (!b['$BIN_NAME']) process.exit(1)"
+          node apps/cli/dist/index.js --help | tee help.txt
+          grep -q "Usage: $BIN_NAME" help.txt
+          node apps/cli/dist/index.js greet David | tee greet.txt
+          grep -qx 'Hello, David!' greet.txt
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Generated project (${{ matrix.os }})"
+            echo ""
+            echo "- Generator: \`$DEESSEJS_CLI\`"
+            echo "- Ref: \`${{ steps.ref.outputs.ref }}\`"
+            echo "- Job result: \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

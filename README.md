@@ -33,34 +33,58 @@
 
 ## Start here
 
-After clicking **Use this template**, do these five things before your first commit:
+After clicking **Use this template**, do these steps before your first commit:
 
 ```bash
 # 1. Install
-pnpm install
+pnpm install --frozen-lockfile
 
-# 2. Rename the SDK and the CLI
-#    packages/sdk/package.json → set "name" to "@your-scope/sdk"
-#    apps/cli/package.json     → set "name" to "@your-scope/cli" and "bin" to your command
-#    Update the SDK directory name too: git mv packages/sdk packages/your-sdk
-#
-#    Or skip steps 2–3 by running `pnpm setup`, which rewrites every
-#    manifest and the README in one pass.
+# 2. Rename the SDK, the CLI, the binary and the repository in one pass
+pnpm setup
+#    It asks for the SDK name (for example @acme/widget-sdk), the CLI name
+#    (@acme/widget-cli), the binary (widget) and the GitHub repo (acme/widget).
+#    It renames the SDK directory to its basename (packages/widget-sdk), and
+#    rewrites every file, the pnpm lockfile and the workflows included.
+#    Non-interactive: pnpm setup --yes --name ... --cli-name ... --bin ... --repo ...
 
 # 3. Point the repo at yourself
-#    package.json        → name, description, author, repository
 #    .github/CODEOWNERS  → your team
 #    LICENSE             → copyright holder
 
-# 4. (Optional) Configure npm Trusted Publishing for @your-scope
-#    https://docs.npmjs.com/trusted-publishers/ — no NPM_TOKEN required.
-
-# 5. Verify everything is green
+# 4. Verify everything is green
 pnpm lint && pnpm type-check && pnpm test:run && pnpm build
 ```
 
-That's it. Write code in `packages/sdk/src/` and `apps/cli/src/`, run `pnpm changeset` when you
-want to release, and the pipeline handles the rest.
+That's it. Write code in `packages/<sdk>/src/` and `apps/cli/src/`. npm publishing stays off until
+you opt in, see [Publishing to npm](#publishing-to-npm-opt-in).
+
+## Publishing to npm (opt-in)
+
+npm publishing is **off by default**, in this template and in every project generated from it. The
+`Release` workflow publishes only when the repository variable `NPM_RELEASE_ENABLED` is `true`.
+Nothing is published until you set it.
+
+To build and run the generated project:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+node apps/cli/dist/index.js --help    # the first command; use your binary name once you ran pnpm setup
+```
+
+To enable npm releases on your own repository:
+
+1. Set the repository variable `NPM_RELEASE_ENABLED` to `true` (Settings → Secrets and variables →
+   Actions → Variables).
+2. For each published package (the SDK and the CLI), add a Trusted Publisher on npmjs.com pointing at
+   the repository and the workflow file `release.yml`. No `NPM_TOKEN` is needed.
+3. Resolve the core dependency before the first publish. The core library is private, and the SDK
+   and the CLI depend on it with `workspace:*`. `pnpm publish` writes that range as the core's
+   version, `0.0.0`, which is not on npm, so a published package cannot install. Bundle core into the
+   published package, or move it to `devDependencies`, before you publish.
+
+The proof for the generation path, the rename and the frozen install is the `Generated project`
+workflow. It runs on pull requests and on pushes to `main`, `staging` and `dev`.
 
 ## What's included
 
@@ -238,7 +262,7 @@ build time, so LLM crawlers get your docs as plain text with no extra setup.
 ## Architecture notes
 
 - **Two tsconfigs per SDK workspace, on purpose.** `tsconfig.json` is `noEmit` for your editor and `type-check`. `tsconfig.build.json` emits to `dist/` and excludes tests, so test files never reach the tarball.
-- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK and the CLI both consume it via `workspace:*`, so the rename done by `pnpm setup` never touches its `package.json`.
+- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK and the CLI both consume it via `workspace:*`. `pnpm setup` renames it to the SDK's scope (`<scope>/core`) and keeps it private.
 - **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang, sourcemaps, and `.d.ts`. The bin field in `package.json` points at that file.
 - **ESM only.** The SDK `exports` map declares `import` and `types`, with no CommonJS fallback. If you need CJS consumers, add a bundler — `tsc` alone won't produce a dual build.
 - **`files`, not `.npmignore`.** Each workspace allowlists what ships. New files are excluded by default, which is the safe direction to be wrong in.
