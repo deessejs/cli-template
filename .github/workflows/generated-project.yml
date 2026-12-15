@@ -7,8 +7,8 @@ name: Generated project
 # publishes nothing.
 
 on:
+  # Every pull request, whatever its base, so a stacked PR gets the proof too.
   pull_request:
-    branches: [main, staging, dev]
   push:
     branches: [main, staging, dev]
   workflow_dispatch:
