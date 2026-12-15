@@ -186,7 +186,7 @@ To depend on it from another workspace package:
 ```json
 {
   "dependencies": {
-    "@template/my-sdk": "workspace:*"
+    "@your-scope/my-sdk": "workspace:*"
   }
 }
 ```
