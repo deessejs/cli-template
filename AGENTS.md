@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude (claude.ai) about working within this codebase.
+This file provides guidance to AI coding agents working within this codebase.
 
 ## Project Purpose
 

@@ -185,7 +185,7 @@ install pkg@canary` resolves through this mapping.
 
 ## See also
 
-- [`CLAUDE.md`](../../../CLAUDE.md): branching strategy and contributor
+- [`AGENTS.md`](../../../AGENTS.md): branching strategy and contributor
   guidelines.
 - [`CONTRIBUTING.md`](../../../CONTRIBUTING.md): workflow conventions.
 - [Changesets documentation](https://changesets.dev): versioning tool.
