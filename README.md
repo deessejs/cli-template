@@ -78,10 +78,9 @@ To enable npm releases on your own repository:
    Actions → Variables).
 2. For each published package (the SDK and the CLI), add a Trusted Publisher on npmjs.com pointing at
    the repository and the workflow file `release.yml`. No `NPM_TOKEN` is needed.
-3. Resolve the core dependency before the first publish. The core library is private, and the SDK
-   and the CLI depend on it with `workspace:*`. `pnpm publish` writes that range as the core's
-   version, `0.0.0`, which is not on npm, so a published package cannot install. Bundle core into the
-   published package, or move it to `devDependencies`, before you publish.
+3. The CLI is self-contained. Its build inlines the private core library, so the published CLI has no
+   dependency on core. The SDK still depends on core with `workspace:*`. `pnpm publish` writes that
+   range as the core's version, `0.0.0`, which is not on npm. Resolve it before you publish the SDK.
 
 The proof for the generation path, the rename and the frozen install is the `Generated project`
 workflow. It runs on pull requests and on pushes to `main`, `staging` and `dev`.
@@ -264,8 +263,8 @@ build time, so LLM crawlers get your docs as plain text with no extra setup.
 ## Architecture notes
 
 - **Two tsconfigs per SDK workspace, on purpose.** `tsconfig.json` is `noEmit` for your editor and `type-check`. `tsconfig.build.json` emits to `dist/` and excludes tests, so test files never reach the tarball.
-- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK and the CLI both consume it via `workspace:*`. `pnpm setup` renames it to the SDK's scope (`<scope>/core`) and keeps it private.
-- **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang, sourcemaps, and `.d.ts`. The bin field in `package.json` points at that file.
+- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK consumes it via `workspace:*`. The CLI inlines it at build time. `pnpm setup` renames it to the SDK's scope (`<scope>/core`) and keeps it private.
+- **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang and `.d.ts`. The build inlines the private core library, so the published CLI has no core dependency. No sourcemap is shipped. The bin field in `package.json` points at that file.
 - **ESM only.** The SDK `exports` map declares `import` and `types`, with no CommonJS fallback. If you need CJS consumers, add a bundler — `tsc` alone won't produce a dual build.
 - **`files`, not `.npmignore`.** Each workspace allowlists what ships. New files are excluded by default, which is the safe direction to be wrong in.
 - **Turbo topological ordering.** `build` declares `dependsOn: ["^build"]`, so dependencies build before dependents. Add workspace deps freely; the order follows.
