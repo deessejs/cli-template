@@ -136,7 +136,6 @@ body:
     placeholder: |
       - Design doc: [link]
       - Existing docs: [link]
-      - Learning docs: [link to docs/learnings/]
   validations:
     required: false
 

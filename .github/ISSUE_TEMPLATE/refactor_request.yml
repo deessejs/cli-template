@@ -221,7 +221,6 @@ body:
     description: "Links to any relevant documentation, architecture decisions, or learning docs"
     placeholder: |
       - Architecture doc: [link]
-      - Learning doc: [link to docs/learnings/]
       - Prior decision: [link to ADR or decision]
   validations:
     required: false
