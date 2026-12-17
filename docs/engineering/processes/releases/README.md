@@ -173,7 +173,7 @@ secret is required.
   `latest`. Identified by a plain semver version like `1.2.1`.
 - **Dist-tag**: a pointer on the npm registry that maps a label
   (`canary`, `latest`, `next`, ...) to a specific version. `npm
-install pkg@canary` resolves through this mapping.
+  install pkg@canary` resolves through this mapping.
 - **Snapshot release**: a Changesets mode
   (`changeset version --snapshot <tag>`) that produces a pre-release
   version without consuming the changeset files. Used for the canary
