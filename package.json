@@ -20,6 +20,7 @@
     "coverage": "turbo test:coverage",
     "dev": "turbo dev",
     "lint": "turbo lint",
+    "lint:fixtures": "node scripts/check-lint-fixtures.mjs",
     "type-check": "turbo type-check",
     "clean": "turbo run clean",
     "format": "node scripts/format-changed.mjs",
@@ -39,6 +40,7 @@
     "@changesets/cli": "^2.31.0",
     "husky": "^9.1.7",
     "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "pkg-pr-new": "^0.0.16",
     "turbo": "^2.9.15"
   }
