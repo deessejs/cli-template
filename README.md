@@ -13,8 +13,8 @@
   <a href="https://github.com/deessejs/cli-template/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/deessejs/cli-template" alt="License">
   </a>
-  <a href="https://github.com/deessejs/cli-template/actions/workflows/build.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/deessejs/cli-template/build.yml?label=CI" alt="CI">
+  <a href="https://github.com/deessejs/cli-template/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/deessejs/cli-template/ci.yml?label=CI" alt="CI">
   </a>
   <a href="https://github.com/deessejs/cli-template/stargazers">
     <img src="https://img.shields.io/github/stars/deessejs/cli-template?style=social" alt="Stars">
@@ -33,34 +33,57 @@
 
 ## Start here
 
-After clicking **Use this template**, do these five things before your first commit:
+After clicking **Use this template**, do these steps before your first commit:
 
 ```bash
 # 1. Install
-pnpm install
+pnpm install --frozen-lockfile
 
-# 2. Rename the SDK and the CLI
-#    packages/sdk/package.json → set "name" to "@your-scope/sdk"
-#    apps/cli/package.json     → set "name" to "@your-scope/cli" and "bin" to your command
-#    Update the SDK directory name too: git mv packages/sdk packages/your-sdk
-#
-#    Or skip steps 2–3 by running `pnpm setup`, which rewrites every
-#    manifest and the README in one pass.
+# 2. Rename the SDK, the CLI, the binary and the repository in one pass
+pnpm setup
+#    It asks for the SDK name (for example @acme/widget-sdk), the CLI name
+#    (@acme/widget-cli), the binary (widget) and the GitHub repo (acme/widget).
+#    It renames the SDK directory to its basename (packages/widget-sdk), and
+#    rewrites every file, the pnpm lockfile and the workflows included.
+#    Non-interactive: pnpm setup --yes --name ... --cli-name ... --bin ... --repo ...
 
 # 3. Point the repo at yourself
-#    package.json        → name, description, author, repository
 #    .github/CODEOWNERS  → your team
 #    LICENSE             → copyright holder
 
-# 4. (Optional) Configure npm Trusted Publishing for @your-scope
-#    https://docs.npmjs.com/trusted-publishers/ — no NPM_TOKEN required.
-
-# 5. Verify everything is green
+# 4. Verify everything is green
 pnpm lint && pnpm type-check && pnpm test:run && pnpm build
 ```
 
-That's it. Write code in `packages/sdk/src/` and `apps/cli/src/`, run `pnpm changeset` when you
-want to release, and the pipeline handles the rest.
+That's it. Write code in `packages/<sdk>/src/` and `apps/cli/src/`. npm publishing stays off until
+you opt in, see [Publishing to npm](#publishing-to-npm-opt-in).
+
+## Publishing to npm (opt-in)
+
+npm publishing is **off by default**, in this template and in every project generated from it. The
+`Release` workflow publishes only when the repository variable `NPM_RELEASE_ENABLED` is `true`.
+Nothing is published until you set it.
+
+To build and run the generated project:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+node apps/cli/dist/index.js --help    # the first command; use your binary name once you ran pnpm setup
+```
+
+To enable npm releases on your own repository:
+
+1. Set the repository variable `NPM_RELEASE_ENABLED` to `true` (Settings → Secrets and variables →
+   Actions → Variables).
+2. For each published package (the SDK and the CLI), add a Trusted Publisher on npmjs.com pointing at
+   the repository and the workflow file `release.yml`. No `NPM_TOKEN` is needed.
+3. The CLI is self-contained. Its build inlines the private core library, so the published CLI has no
+   dependency on core. The SDK still depends on core with `workspace:*`. `pnpm publish` writes that
+   range as the core's version, `0.0.0`, which is not on npm. Resolve it before you publish the SDK.
+
+The proof for the generation path, the rename and the frozen install is the `Generated project`
+workflow. It runs on pull requests and on pushes to `main`, `staging` and `dev`.
 
 ## What's included
 
@@ -71,7 +94,7 @@ want to release, and the pipeline handles the rest.
 | **Core library** | `packages/core` — private workspace, shared by SDK and CLI                            | Logic that belongs to neither consumer surface lives here. Never published.                       |
 | **Docs site**    | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
 | **Testing**      | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
-| **Releases**     | Changesets + label-gated publish workflow                                             | Semver and changelogs are decided in the PR, not at publish time.                                 |
+| **Releases**     | Changesets + publish workflow, off until `NPM_RELEASE_ENABLED` is `true`              | Semver and changelogs are decided in the PR, not at publish time.                                 |
 | **CI**           | Lint, type-check, test, build, coverage — each its own workflow, all with Turbo cache | Failures name themselves. The coverage workflow posts a PR comment with thresholds, never blocks. |
 | **Tooling**      | pnpm 10 workspaces, Turborepo v2, Prettier, ESLint 9 flat config, husky               | One command lints, types, tests, builds the whole workspace.                                      |
 | **Governance**   | 5 issue templates, PR template, CODEOWNERS, Dependabot, SECURITY.md                   | The paperwork a public repo needs, already filled in.                                             |
@@ -162,7 +185,7 @@ To depend on it from another workspace package:
 ```json
 {
   "dependencies": {
-    "@template/my-sdk": "workspace:*"
+    "@your-scope/my-sdk": "workspace:*"
   }
 }
 ```
@@ -181,9 +204,11 @@ pnpm changeset
 # 2. Open your PR as usual
 ```
 
-When the PR is ready to ship, merge it. The release workflow is fully
-automatic: it builds, tests, versions, and publishes to npm on every push
-to `main`. No labels, no manual steps.
+npm publishing is **off by default**. The `Release` workflow has two publish jobs, a canary on
+`staging` and a stable release on `main`. Each job runs only when the repository variable
+`NPM_RELEASE_ENABLED` is set to `true`. Until you set it, merges and pushes do not publish anything.
+Once it is set, the workflow versions and publishes the pending changesets on each push to the
+matching branch. It needs no label.
 
 ## Preview releases
 
@@ -238,8 +263,8 @@ build time, so LLM crawlers get your docs as plain text with no extra setup.
 ## Architecture notes
 
 - **Two tsconfigs per SDK workspace, on purpose.** `tsconfig.json` is `noEmit` for your editor and `type-check`. `tsconfig.build.json` emits to `dist/` and excludes tests, so test files never reach the tarball.
-- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK and the CLI both consume it via `workspace:*`, so the rename done by `pnpm setup` never touches its `package.json`.
-- **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang, sourcemaps, and `.d.ts`. The bin field in `package.json` points at that file.
+- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK consumes it via `workspace:*`. The CLI inlines it at build time. `pnpm setup` renames it to the SDK's scope (`<scope>/core`) and keeps it private.
+- **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang and `.d.ts`. The build inlines the private core library, so the published CLI has no core dependency. No sourcemap is shipped. The bin field in `package.json` points at that file.
 - **ESM only.** The SDK `exports` map declares `import` and `types`, with no CommonJS fallback. If you need CJS consumers, add a bundler — `tsc` alone won't produce a dual build.
 - **`files`, not `.npmignore`.** Each workspace allowlists what ships. New files are excluded by default, which is the safe direction to be wrong in.
 - **Turbo topological ordering.** `build` declares `dependsOn: ["^build"]`, so dependencies build before dependents. Add workspace deps freely; the order follows.
