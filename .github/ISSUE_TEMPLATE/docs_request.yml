@@ -50,10 +50,6 @@ body:
     label: "Proposed Location"
     description: "Where should this documentation live?"
     options:
-      - label: "docs/internal/ - Internal team documentation"
-      - label: "docs/learnings/ - Learning documents from investigations"
-      - label: "docs/plans/ - Project plans and proposals"
-      - label: "docs/reports/ - Reports and post-mortems"
       - label: "README.md - Repository root documentation"
       - label: "Inline code comments - Code-level documentation"
       - label: "GitHub Wiki - User-facing documentation"
