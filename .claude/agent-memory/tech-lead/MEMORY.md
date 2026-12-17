@@ -1,2 +1,0 @@
-- [Project Type](project_type.md) — TypeScript CLI template for creating new CLI projects (with an optional SDK library)
-- [Language Preference](language_preference.md) — Always communicate in English
