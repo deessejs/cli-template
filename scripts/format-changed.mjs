@@ -59,10 +59,12 @@ if (files.length === 0) {
   process.exit(0);
 }
 
-// `pnpm format` puts the root node_modules/.bin on PATH, so `oxfmt` resolves here.
+// Run the bin with node and no shell. A shell (cmd.exe on Windows) reads the
+// parentheses in route groups such as app/(home)/ as syntax and mangles the paths.
+const oxfmtBin = join(ROOT, 'node_modules', 'oxfmt', 'bin', 'oxfmt');
 const result = spawnSync(
-  'oxfmt',
-  ['--write', '--config', '.oxfmtrc.json', '--ignore-path', '.oxfmtignore', ...files],
-  { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' },
+  process.execPath,
+  [oxfmtBin, '--write', '--config', '.oxfmtrc.json', '--ignore-path', '.oxfmtignore', ...files],
+  { cwd: ROOT, stdio: 'inherit' },
 );
 process.exit(result.status ?? 1);

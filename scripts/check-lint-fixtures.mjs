@@ -27,10 +27,11 @@ const EXPECTED = [
 const SEVERITY = { warning: ['warning', 'warn'], error: ['error'] };
 
 function lint(paths) {
+  const oxlintBin = join(ROOT, 'node_modules', 'oxlint', 'bin', 'oxlint');
   const result = spawnSync(
-    'oxlint',
-    ['-c', '.oxlintrc.json', '--format=json', ...paths],
-    { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' },
+    process.execPath,
+    [oxlintBin, '-c', '.oxlintrc.json', '--format=json', ...paths],
+    { cwd: ROOT, encoding: 'utf8' },
   );
   if (result.error || !result.stdout) {
     throw new Error(`oxlint produced no JSON output: ${result.error ?? result.stderr}`);
