@@ -8,6 +8,7 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "./dist",
+    "rootDir": "../..",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
