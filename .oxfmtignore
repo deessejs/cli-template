@@ -19,7 +19,6 @@ coverage/
 pnpm-lock.yaml
 package-lock.json
 
-# Agent / IDE state — owned by humans, not the formatter
-.claude/
+# IDE state — owned by humans, not the formatter
 .idea/
 .vscode/

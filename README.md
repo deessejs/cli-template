@@ -104,7 +104,7 @@ Run from the repo root.
 | `pnpm coverage`      | Workspace alias for `pnpm test:coverage`                                      |
 | `pnpm lint`          | Lint every workspace                                                          |
 | `pnpm type-check`    | Type-check every workspace                                                    |
-| `pnpm format`        | Format only the files changed since `HEAD`, with Oxfmt                        |
+| `pnpm format`        | Format files Git reports as changed (staged, unstaged, untracked), with Oxfmt |
 | `pnpm format:check`  | Check formatting without writing                                              |
 | `pnpm changeset`     | Record a version bump and changelog entry                                     |
 | `pnpm clean`         | Remove build outputs and `node_modules`                                       |
