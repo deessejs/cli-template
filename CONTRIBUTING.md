@@ -55,7 +55,7 @@ Use conventional commits:
 - Use 2 spaces for indentation
 - Use single quotes for strings
 - Add semicolons
-- Run Prettier before committing: `pnpm format`
+- Run `pnpm format` before committing. It formats only the files you changed; `pnpm format:check` checks the whole repository and never writes.
 
 The pre-commit hook runs `pnpm lint` and `pnpm type-check`. Skip with
 `git commit --no-verify` when you need to.

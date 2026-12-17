@@ -82,7 +82,7 @@ color: orange
 
 ### CI/CD Workflows at Root
 All workflows are located at `.github/workflows/` at the repository root:
-- `lint.yml` - ESLint for all packages
+- `lint.yml` - Oxlint for all packages
 - `types.yml` - TypeScript type checking
 - `tests.yml` - Vitest test execution
 - `build.yml` - Production builds

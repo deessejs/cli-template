@@ -73,7 +73,7 @@ want to release, and the pipeline handles the rest.
 | **Testing**      | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
 | **Releases**     | Changesets + label-gated publish workflow                                             | Semver and changelogs are decided in the PR, not at publish time.                                 |
 | **CI**           | Lint, type-check, test, build, coverage — each its own workflow, all with Turbo cache | Failures name themselves. The coverage workflow posts a PR comment with thresholds, never blocks. |
-| **Tooling**      | pnpm 10 workspaces, Turborepo v2, Prettier, ESLint 9 flat config, husky               | One command lints, types, tests, builds the whole workspace.                                      |
+| **Tooling**      | pnpm 10 workspaces, Turborepo v2, Oxlint, Oxfmt, husky                                | One command lints, types, tests, builds the whole workspace.                                      |
 | **Governance**   | 5 issue templates, PR template, CODEOWNERS, Dependabot, SECURITY.md                   | The paperwork a public repo needs, already filled in.                                             |
 
 ## Why this template
@@ -104,7 +104,7 @@ Run from the repo root.
 | `pnpm coverage`      | Workspace alias for `pnpm test:coverage`                                      |
 | `pnpm lint`          | Lint every workspace                                                          |
 | `pnpm type-check`    | Type-check every workspace                                                    |
-| `pnpm format`        | Rewrite files with Prettier                                                   |
+| `pnpm format`        | Format only the files changed since `HEAD`, with Oxfmt                        |
 | `pnpm format:check`  | Check formatting without writing                                              |
 | `pnpm changeset`     | Record a version bump and changelog entry                                     |
 | `pnpm clean`         | Remove build outputs and `node_modules`                                       |
@@ -153,7 +153,7 @@ mkdir -p apps/my-cli/src
 ```
 
 Copy `package.json`, `tsconfig.json`, `tsconfig.build.json` (and `tsup.config.ts` for CLIs),
-`eslint.config.js`, and `vitest.config.ts` from `packages/sdk` (or `apps/cli` for a CLI),
+and `vitest.config.ts` from `packages/sdk` (or `apps/cli` for a CLI),
 then update the `name`. Turbo and pnpm pick it up on the next `pnpm install` — the workspace
 glob is `packages/*` and `apps/*`, so there's no registry to edit.
 
@@ -243,7 +243,7 @@ build time, so LLM crawlers get your docs as plain text with no extra setup.
 - **ESM only.** The SDK `exports` map declares `import` and `types`, with no CommonJS fallback. If you need CJS consumers, add a bundler — `tsc` alone won't produce a dual build.
 - **`files`, not `.npmignore`.** Each workspace allowlists what ships. New files are excluded by default, which is the safe direction to be wrong in.
 - **Turbo topological ordering.** `build` declares `dependsOn: ["^build"]`, so dependencies build before dependents. Add workspace deps freely; the order follows.
-- **Flat ESLint config.** ESLint 9 flat config (`eslint.config.js`), not `.eslintrc`. Each workspace owns its own.
+- **One lint config, one format config.** `.oxlintrc.json` and `.oxfmtrc.json` sit at the root. Each workspace lints against the root config, and Oxlint and Oxfmt are pinned in the `catalog` of `pnpm-workspace.yaml`.
 - **Pre-commit runs lint and type-check.** Husky hook in `.husky/pre-commit`. Use `git commit --no-verify` to skip when you need to.
 
 ## Contributing
