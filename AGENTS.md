@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude (claude.ai) about working within this codebase.
+This file provides guidance to AI coding agents working within this codebase.
 
 ## Project Purpose
 
@@ -28,32 +28,13 @@ This project follows the branching model: `main` <- `staging` <- `dev`
 
 The release engineer is responsible for managing the flow from `main` to `staging` and from `staging` to `main` (releases).
 
-## Web Search
+## Development
 
-When performing web searches, you MUST use the `fresh` CLI tool. Never use other search methods.
+- **Commands**: the root scripts run through Turborepo. `pnpm lint`, `pnpm type-check`, `pnpm test:run`, `pnpm build`, and `pnpm format:check` cover the workspace.
+- **Pre-commit hook**: `.husky/pre-commit` runs `pnpm lint && pnpm turbo type-check`.
+- **Changesets**: for a significant change, run `pnpm changeset` and commit the generated file with your code. Release mechanics are documented in `.changeset/README.md`.
+- **Dependencies**: check for outdated packages with `pnpm outdated --recursive`. Update one package at a time, review major-version changelogs before upgrading, and commit before a bulk update.
 
-### Fresh CLI Usage
+## Sources
 
-```bash
-# Search the web
-fresh search "your search query"
-
-# Fetch content from a specific URL
-fresh fetch <url>
-```
-
-### Examples
-
-```bash
-# Search for React documentation
-fresh search "React documentation 2026"
-
-# Get content from a specific page
-fresh fetch https://react.dev/docs
-```
-
-Available commands:
-
-- `fresh auth` - Authentication commands
-- `fresh search [options]` - Search the web using Exa.ai
-- `fresh fetch [options] <url>` - Fetch and extract content from a URL
+When you need current facts about a library, API, or tool, verify them against its official documentation or primary source rather than relying on memory. Use whatever search or fetch capability is available to you; no specific tool is required.
