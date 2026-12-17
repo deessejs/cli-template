@@ -1,8 +1,15 @@
 #!/usr/bin/env node
-// Formats only the files that differ from HEAD: modified, staged or untracked.
-// `pnpm format:check` checks the whole repository and never writes.
+// Formats only the eligible files that Git reports as changed: staged, unstaged
+// or untracked. Deleted files are skipped. `pnpm format:check` checks the whole
+// repository and never writes.
+//
+// First use, before any commit: a repository with no HEAD has nothing to diff
+// against, so staged files are compared with the empty tree and unstaged and
+// untracked files are included as usual. Outside a Git repository there is no
+// changed set, so the script says so and formats nothing.
 
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,18 +18,41 @@ const FORMATTED = /\.(ts|tsx|js|json|css|md)$/;
 
 function git(args) {
   const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  if (result.status !== 0) {
-    process.stderr.write(result.stderr);
-    process.exit(result.status ?? 1);
+  if (result.error) {
+    return { ok: false, lines: [], error: result.error.message };
   }
-  return result.stdout.split('\n').filter(Boolean);
+  if (result.status !== 0) {
+    return { ok: false, lines: [], error: result.stderr.trim() };
+  }
+  return { ok: true, lines: result.stdout.split('\n').filter(Boolean), error: '' };
 }
 
-const changed = [
-  ...git(['diff', '--name-only', '--diff-filter=ACMR', 'HEAD']),
-  ...git(['ls-files', '--others', '--exclude-standard']),
+const inside = git(['rev-parse', '--is-inside-work-tree']);
+if (!inside.ok || inside.lines[0] !== 'true') {
+  console.log('format: not inside a Git work tree, so there is no changed set to format');
+  console.log('format: run `pnpm format:check` to check the whole project');
+  process.exit(0);
+}
+
+// `--relative` keeps paths relative to ROOT when the project sits below the repository root.
+const collected = [
+  // Unstaged: working tree compared with the index. Works on an unborn HEAD.
+  git(['diff', '--relative', '--name-only', '--diff-filter=ACMR']),
+  // Staged: index compared with HEAD, or with the empty tree on an unborn HEAD.
+  git(['diff', '--relative', '--cached', '--name-only', '--diff-filter=ACMR']),
+  // Untracked files that Git does not ignore.
+  git(['ls-files', '--others', '--exclude-standard']),
 ];
-const files = [...new Set(changed)].filter((file) => FORMATTED.test(file));
+
+const failed = collected.find((result) => !result.ok);
+if (failed) {
+  console.error(`format: could not read the Git state: ${failed.error}`);
+  process.exit(1);
+}
+
+const files = [...new Set(collected.flatMap((result) => result.lines))]
+  .filter((file) => FORMATTED.test(file))
+  .filter((file) => existsSync(join(ROOT, file)));
 
 if (files.length === 0) {
   console.log('format: no changed files to format');
