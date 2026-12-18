@@ -1,0 +1,258 @@
+name: Generated project
+
+# Proves that the released DeesseJS CLI can create a project from this
+# repository at an exact ref, and that the generated project renames cleanly
+# and builds on Linux and Windows. It uses a different SDK name, CLI package
+# and binary name than the template defaults. It reads no secret and
+# publishes nothing.
+
+on:
+  # Every pull request, whatever its base, so a stacked PR gets the proof too.
+  pull_request:
+  push:
+    branches: [main, staging, dev]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or SHA to generate from. Defaults to the triggering commit.'
+        required: false
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Pinned released generator, so the proof does not move under us.
+  DEESSEJS_CLI: '@deessejs/cli@3.6.1'
+  SDK_NAME: '@sample/northstar-sdk'
+  CLI_NAME: '@sample/northstar-cli'
+  BIN_NAME: northstar
+  REPO_SLUG: sample/northstar
+
+jobs:
+  generate:
+    name: Generate and verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Resolve the candidate ref
+        id: ref
+        shell: bash
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+          EVENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "ref=${INPUT_REF:-$EVENT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.30.3
+          run_install: false
+
+      - name: Prepare read-only GitHub API authentication
+        shell: bash
+        env:
+          DEESSEJS_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/github-api-auth.mjs" <<'EOF'
+          const nativeFetch = globalThis.fetch;
+          globalThis.fetch = (input, init) => {
+            const requestUrl = input instanceof Request ? input.url : input;
+            if (new URL(requestUrl).hostname !== 'api.github.com') return nativeFetch(input, init);
+
+            const headers = new Headers(input instanceof Request ? input.headers : undefined);
+            new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+            headers.set('authorization', `Bearer ${process.env.DEESSEJS_GITHUB_TOKEN}`);
+            return nativeFetch(input, { ...init, headers });
+          };
+          EOF
+
+      - name: Generate the project in an empty directory with the released CLI
+        shell: pwsh
+        env:
+          REF: ${{ steps.ref.outputs.ref }}
+          DEESSEJS_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Path empty-dir | Out-Null
+          Set-Location empty-dir
+          $modulePath = (Resolve-Path "$env:RUNNER_TEMP/github-api-auth.mjs").Path
+          $moduleUrl = ([System.Uri]::new($modulePath)).AbsoluteUri
+          $env:NODE_OPTIONS = "--import=$moduleUrl"
+          npx --yes $env:DEESSEJS_CLI template init "https://github.com/$env:GITHUB_REPOSITORY" `
+            --ref $env:REF --dir generated --no-install --verbose
+
+      - name: Check the generated file set
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          # Files the manifest must include.
+          test -f package.json
+          test -f pnpm-lock.yaml
+          test -f scripts/setup.mjs
+          test -f .github/workflows/release.yml
+          # Files the manifest must exclude.
+          test ! -e deesse-template.json
+          test ! -e .github/workflows/manifest.yml
+          test ! -e .github/workflows/generated-project.yml
+          test ! -e docs
+
+      - name: Rename the SDK, the CLI and the binary
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          node scripts/setup.mjs --yes \
+            --name "$SDK_NAME" --cli-name "$CLI_NAME" --bin "$BIN_NAME" --repo "$REPO_SLUG"
+
+      - name: Canary - no old names, lockfile importers moved, release off
+        shell: bash
+        working-directory: empty-dir/generated
+        run: |
+          set -euo pipefail
+          # Old names must be gone from every text file. The setup script keeps
+          # the shipped names as its rename table, so it is the one exception.
+          if grep -rIn --exclude-dir=node_modules --exclude=setup.mjs \
+            -e '@template/' -e 'packages/sdk' -e 'deessejs/cli-template' .; then
+            echo "::error::old template names remain in the generated project"
+            exit 1
+          fi
+          # The binary name must be the new one, not the template default.
+          if grep -q "\.name('template')" apps/cli/src/program.ts; then
+            echo "::error::the CLI still declares the template binary name"
+            exit 1
+          fi
+          # Lockfile importers follow the directory move and the new core name.
+          grep -q '^  packages/northstar-sdk:$' pnpm-lock.yaml
+          if grep -q '^  packages/sdk:' pnpm-lock.yaml; then
+            echo "::error::pnpm-lock.yaml still has the packages/sdk importer"
+            exit 1
+          fi
+          grep -q "^      '@sample/core':$" pnpm-lock.yaml
+          # npm release stays opt-in in the generated project.
+          grep -q "vars.NPM_RELEASE_ENABLED == 'true'" .github/workflows/release.yml
+          # The generated README documents the same opt-in and no stale label gate.
+          grep -q 'NPM_RELEASE_ENABLED' README.md
+          if grep -qi 'label-gated' README.md; then
+            echo "::error::the generated README still describes label gating"
+            exit 1
+          fi
+
+      - name: Install with the frozen lockfile
+        shell: bash
+        working-directory: empty-dir/generated
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the SDK and the CLI
+        shell: bash
+        working-directory: empty-dir/generated
+        run: pnpm turbo build --filter="$CLI_NAME..." --filter="$SDK_NAME..."
+
+      - name: Pack the CLI with npm, without registry credentials
+        shell: bash
+        working-directory: empty-dir
+        run: |
+          set -euo pipefail
+          # npm pack writes a tarball locally. It publishes nothing.
+          mkdir -p packs
+          npm pack ./generated/apps/cli --pack-destination packs --json > pack.json
+          TGZ=$(node -p "require('./pack.json')[0].filename")
+          echo "TGZ=$TGZ" >> "$GITHUB_ENV"
+          tar -tzf "packs/$TGZ" | tee listing.txt
+
+      - name: Inspect the archive and manifest for core and private material
+        shell: bash
+        working-directory: empty-dir
+        env:
+          CORE_NAME: '@sample/core'
+        run: |
+          set -euo pipefail
+          # Only the manifest, the built entry, the typings, the README and the licence.
+          if grep -Ev '^package/(package\.json|README\.md|LICENSE|dist/index\.(js|d\.ts))$' listing.txt; then
+            echo "::error::unexpected files in the packed CLI"
+            exit 1
+          fi
+          rm -rf extracted && mkdir extracted
+          tar -xzf "packs/$TGZ" -C extracted
+          node -e "
+            const fs = require('node:fs');
+            const m = JSON.parse(fs.readFileSync('extracted/package/package.json', 'utf8'));
+            const deps = Object.keys(m.dependencies ?? {});
+            if (deps.join(',') !== 'commander') throw new Error('runtime dependencies: ' + deps.join(','));
+            const text = JSON.stringify(m);
+            if (text.includes('workspace:')) throw new Error('workspace protocol in the manifest');
+            if (text.includes(process.env.CORE_NAME)) throw new Error('core named in the manifest');
+            if (!m.bin || !m.bin[process.env.BIN_NAME]) throw new Error('bin does not declare ' + process.env.BIN_NAME);
+            console.log('manifest ok: runtime deps', deps, 'bin', m.bin);
+          "
+          # The built entry must not carry core's name or a sourcemap.
+          if grep -rIl --exclude-dir=node_modules -e "$CORE_NAME" -e '@template/core' extracted; then
+            echo "::error::the packed CLI names the private core package"
+            exit 1
+          fi
+          if grep -q 'sourceMappingURL' extracted/package/dist/index.js; then
+            echo "::error::the packed CLI ships a sourcemap reference"
+            exit 1
+          fi
+          test "$(find extracted -name '*.map' | wc -l)" -eq 0
+
+      - name: Install the tarball in a fresh project outside the workspace and run the bin
+        shell: bash
+        env:
+          CORE_NAME: '@sample/core'
+        run: |
+          set -uo pipefail
+          WS=$(pwd)
+          cd ..
+          mkdir install-proof
+          cd install-proof
+          cp "$WS/empty-dir/packs/$TGZ" .
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "./$TGZ"
+
+          # Core is never fetched from a registry, and the installed CLI has
+          # only its declared runtime dependency.
+          test ! -e "node_modules/$CORE_NAME"
+          node -e "
+            const m = require('$CLI_NAME/package.json');
+            if (JSON.stringify(m.dependencies) !== JSON.stringify({ commander: '^15.0.0' }))
+              throw new Error('installed dependencies: ' + JSON.stringify(m.dependencies));
+          "
+          test -x "node_modules/.bin/$BIN_NAME" || test -f "node_modules/.bin/$BIN_NAME.cmd"
+
+          npx --no-install "$BIN_NAME" --help > help.txt 2>&1
+          help_rc=$?
+          npx --no-install "$BIN_NAME" greet David > greet.txt 2>&1
+          greet_rc=$?
+
+          echo "--- $BIN_NAME --help (exit $help_rc)"
+          cat help.txt
+          echo "--- $BIN_NAME greet David (exit $greet_rc)"
+          cat greet.txt
+
+          test "$help_rc" -eq 0
+          test "$greet_rc" -eq 0
+          grep -q "Usage: $BIN_NAME" help.txt
+          grep -qx 'Hello, David!' greet.txt
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Generated project (${{ matrix.os }})"
+            echo ""
+            echo "- Generator: \`$DEESSEJS_CLI\`"
+            echo "- Ref: \`${{ steps.ref.outputs.ref }}\`"
+            echo "- Job result: \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

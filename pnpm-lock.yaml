@@ -38,9 +38,6 @@ importers:
 
   apps/cli:
     dependencies:
-      '@template/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       commander:
         specifier: ^15.0.0
         version: 15.0.0
