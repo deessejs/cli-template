@@ -59,15 +59,34 @@ jobs:
           version: 10.30.3
           run_install: false
 
+      - name: Prepare read-only GitHub API authentication
+        shell: bash
+        env:
+          DEESSEJS_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/github-api-auth.mjs" <<'EOF'
+          const nativeFetch = globalThis.fetch;
+          globalThis.fetch = (input, init) => {
+            const requestUrl = input instanceof Request ? input.url : input;
+            if (new URL(requestUrl).hostname !== 'api.github.com') return nativeFetch(input, init);
+
+            const headers = new Headers(input instanceof Request ? input.headers : undefined);
+            new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+            headers.set('authorization', `Bearer ${process.env.DEESSEJS_GITHUB_TOKEN}`);
+            return nativeFetch(input, { ...init, headers });
+          };
+          EOF
+
       - name: Generate the project in an empty directory with the released CLI
         shell: bash
         env:
           REF: ${{ steps.ref.outputs.ref }}
+          DEESSEJS_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir empty-dir
           cd empty-dir
-          npx --yes "$DEESSEJS_CLI" template init "https://github.com/$GITHUB_REPOSITORY" \
+          NODE_OPTIONS="--import=$RUNNER_TEMP/github-api-auth.mjs" npx --yes "$DEESSEJS_CLI" template init "https://github.com/$GITHUB_REPOSITORY" \
             --ref "$REF" --dir generated --no-install --verbose
 
       - name: Check the generated file set
