@@ -78,16 +78,16 @@ jobs:
           EOF
 
       - name: Generate the project in an empty directory with the released CLI
-        shell: bash
+        shell: pwsh
         env:
           REF: ${{ steps.ref.outputs.ref }}
           DEESSEJS_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          mkdir empty-dir
-          cd empty-dir
-          NODE_OPTIONS="--import=$RUNNER_TEMP/github-api-auth.mjs" npx --yes "$DEESSEJS_CLI" template init "https://github.com/$GITHUB_REPOSITORY" \
-            --ref "$REF" --dir generated --no-install --verbose
+          New-Item -ItemType Directory -Path empty-dir | Out-Null
+          Set-Location empty-dir
+          $env:NODE_OPTIONS = "--import=$env:RUNNER_TEMP/github-api-auth.mjs"
+          npx --yes $env:DEESSEJS_CLI template init "https://github.com/$env:GITHUB_REPOSITORY" `
+            --ref $env:REF --dir generated --no-install --verbose
 
       - name: Check the generated file set
         shell: bash
