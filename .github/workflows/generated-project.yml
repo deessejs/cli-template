@@ -159,7 +159,7 @@ jobs:
         working-directory: empty-dir/generated
         run: pnpm turbo build --filter="$CLI_NAME..." --filter="$SDK_NAME..."
 
-      - name: Pack the SDK and CLI with npm, without registry credentials
+      - name: Pack the SDK and CLI with pnpm, without registry credentials
         shell: bash
         working-directory: empty-dir
         run: |
@@ -167,9 +167,9 @@ jobs:
           # pnpm pack rewrites workspace protocol ranges and writes local tarballs.
           mkdir -p packs
           pnpm --dir "./generated/packages/${SDK_NAME#*/}" pack --pack-destination "$PWD/packs" --json > sdk-pack.json
-          SDK_TGZ=$(node -p "require('./sdk-pack.json').filename")
+          SDK_TGZ=$(node -e 'process.stdout.write(require("node:path").basename(require("./sdk-pack.json").filename))')
           pnpm --dir ./generated/apps/cli pack --pack-destination "$PWD/packs" --json > cli-pack.json
-          CLI_TGZ=$(node -p "require('./cli-pack.json').filename")
+          CLI_TGZ=$(node -e 'process.stdout.write(require("node:path").basename(require("./cli-pack.json").filename))')
           echo "SDK_TGZ=$SDK_TGZ" >> "$GITHUB_ENV"
           echo "CLI_TGZ=$CLI_TGZ" >> "$GITHUB_ENV"
           tar -tzf "packs/$SDK_TGZ" | tee sdk-listing.txt
