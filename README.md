@@ -78,12 +78,16 @@ To enable npm releases on your own repository:
    Actions → Variables).
 2. For each published package (the SDK and the CLI), add a Trusted Publisher on npmjs.com pointing at
    the repository and the workflow file `release.yml`. No `NPM_TOKEN` is needed.
-3. The CLI is self-contained. Its build inlines the private core library, so the published CLI has no
-   dependency on core. The SDK still depends on core with `workspace:*`. `pnpm publish` writes that
-   range as the core's version, `0.0.0`, which is not on npm. Resolve it before you publish the SDK.
+3. The SDK owns the public runtime contract used by both packages. The CLI depends on the SDK with
+   `workspace:^`, which pnpm rewrites to the SDK's semver range in its npm tarball. The private core
+   package only re-exports the SDK contract; neither public package depends on or embeds core.
+   CI packs both tarballs, checks their recursive contents, and installs them in a clean project
+   before running the installed CLI bin.
 
 The proof for the generation path, the rename and the frozen install is the `Generated project`
 workflow. It runs on pull requests and on pushes to `main`, `staging` and `dev`.
+The separate `pkg.pr.new` preview workflow is also opt-in through the
+`PREVIEW_RELEASE_ENABLED` repository variable.
 
 ## What's included
 
@@ -91,7 +95,7 @@ workflow. It runs on pull requests and on pushes to `main`, `staging` and `dev`.
 | ---------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | **CLI app**      | `apps/cli` — Commander-based entry point, `tsup` build with shebang + ESM + types     | Ships as an installable binary. One source of truth, one bundle path.                             |
 | **SDK library**  | `packages/sdk` — ESM-only, `exports` map, separate build tsconfig, `files` allowlist  | Publishes clean. No source, tests, or configs in the tarball.                                     |
-| **Core library** | `packages/core` — private workspace, shared by SDK and CLI                            | Logic that belongs to neither consumer surface lives here. Never published.                       |
+| **Core library** | `packages/core` — private compatibility facade                                        | Keeps the internal workspace API while the SDK owns the public runtime contract. Never published. |
 | **Docs site**    | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
 | **Testing**      | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
 | **Releases**     | Changesets + publish workflow, off until `NPM_RELEASE_ENABLED` is `true`              | Semver and changelogs are decided in the PR, not at publish time.                                 |
@@ -151,8 +155,8 @@ pnpm --filter web dev
 │       ├── content/docs/     # Your MDX pages
 │       └── src/app/          # Routes, incl. llms.txt and OG image generation
 ├── packages/
-│   ├── core/                 # Internal core library — private, never published
-│   │   ├── src/              # Shared logic (formatGreeting, etc.)
+│   ├── core/                 # Internal core facade — private, never published
+│   │   ├── src/              # Re-exports the SDK-owned runtime contract
 │   │   └── tests/            # Vitest suites
 │   └── sdk/                  # The publishable SDK library — rename this
 │       ├── src/              # Source
@@ -263,8 +267,8 @@ build time, so LLM crawlers get your docs as plain text with no extra setup.
 ## Architecture notes
 
 - **Two tsconfigs per SDK workspace, on purpose.** `tsconfig.json` is `noEmit` for your editor and `type-check`. `tsconfig.build.json` emits to `dist/` and excludes tests, so test files never reach the tarball.
-- **`packages/core` is private.** It's the only workspace in this repo that uses `private: true` and has no `publishConfig`. Changesets is configured to ignore it (see `.changeset/config.json`). The SDK consumes it via `workspace:*`. The CLI inlines it at build time. `pnpm setup` renames it to the SDK's scope (`<scope>/core`) and keeps it private.
-- **CLI is bundled with tsup.** `apps/cli/tsup.config.ts` produces a single ESM file at `dist/index.js`, with a shebang and `.d.ts`. The build inlines the private core library, so the published CLI has no core dependency. No sourcemap is shipped. The bin field in `package.json` points at that file.
+- **`packages/core` is private.** Changesets ignores it, and it has no `publishConfig`. It re-exports the SDK-owned greeting contract for internal workspace consumers. Neither publishable package imports or bundles core. `pnpm setup` renames the private package to the SDK's scope (`<scope>/core`).
+- **CLI keeps a public runtime dependency.** `apps/cli/tsup.config.ts` produces a single ESM entry at `dist/index.js`, with a shebang and declarations. The SDK remains an external package dependency, and the archive contains no core source or source maps. The bin field points at the built entry.
 - **ESM only.** The SDK `exports` map declares `import` and `types`, with no CommonJS fallback. If you need CJS consumers, add a bundler — `tsc` alone won't produce a dual build.
 - **`files`, not `.npmignore`.** Each workspace allowlists what ships. New files are excluded by default, which is the safe direction to be wrong in.
 - **Turbo topological ordering.** `build` declares `dependsOn: ["^build"]`, so dependencies build before dependents. Add workspace deps freely; the order follows.

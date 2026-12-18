@@ -47,6 +47,7 @@
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
   "dependencies": {
+    "@template/sdk": "workspace:^",
     "commander": "^15.0.0"
   },
   "devDependencies": {

@@ -19,10 +19,7 @@
     "noEmit": true,
     "esModuleInterop": true,
     "types": ["node"],
-    "ignoreDeprecations": "6.0",
-    "paths": {
-      "@template/core": ["../../packages/core/src/index.ts"]
-    }
+    "ignoreDeprecations": "6.0"
   },
   "include": ["src", "tests", "tsup.config.ts"]
 }

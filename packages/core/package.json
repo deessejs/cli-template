@@ -1,7 +1,7 @@
 {
   "name": "@template/core",
   "version": "0.0.0",
-  "description": "Internal core library shared between the SDK and the CLI — never published",
+  "description": "Private compatibility facade for the SDK runtime contract — never published",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -43,6 +43,9 @@
   ],
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
+  "dependencies": {
+    "@template/sdk": "workspace:*"
+  },
   "devDependencies": {
     "@vitest/coverage-v8": "4.1.11",
     "oxlint": "catalog:",

@@ -3,7 +3,8 @@ name: Generated project
 # Proves that the released DeesseJS CLI can create a project from this
 # repository at an exact ref, and that the generated project renames cleanly
 # and builds on Linux and Windows. It uses a different SDK name, CLI package
-# and binary name than the template defaults. It reads no secret and
+# and binary name than the template defaults. It uses only the built-in
+# read-only GitHub token for the released CLI's API requests and
 # publishes nothing.
 
 on:
@@ -138,7 +139,7 @@ jobs:
             echo "::error::pnpm-lock.yaml still has the packages/sdk importer"
             exit 1
           fi
-          grep -q "^      '@sample/core':$" pnpm-lock.yaml
+          grep -q "^      '@sample/northstar-sdk':$" pnpm-lock.yaml
           # npm release stays opt-in in the generated project.
           grep -q "vars.NPM_RELEASE_ENABLED == 'true'" .github/workflows/release.yml
           # The generated README documents the same opt-in and no stale label gate.
@@ -158,17 +159,21 @@ jobs:
         working-directory: empty-dir/generated
         run: pnpm turbo build --filter="$CLI_NAME..." --filter="$SDK_NAME..."
 
-      - name: Pack the CLI with npm, without registry credentials
+      - name: Pack the SDK and CLI with pnpm, without registry credentials
         shell: bash
         working-directory: empty-dir
         run: |
           set -euo pipefail
-          # npm pack writes a tarball locally. It publishes nothing.
+          # pnpm pack rewrites workspace protocol ranges and writes local tarballs.
           mkdir -p packs
-          npm pack ./generated/apps/cli --pack-destination packs --json > pack.json
-          TGZ=$(node -p "require('./pack.json')[0].filename")
-          echo "TGZ=$TGZ" >> "$GITHUB_ENV"
-          tar -tzf "packs/$TGZ" | tee listing.txt
+          pnpm --dir "./generated/packages/${SDK_NAME#*/}" pack --pack-destination "$PWD/packs" --json > sdk-pack.json
+          SDK_TGZ=$(node -e 'process.stdout.write(require("node:path").basename(require("./sdk-pack.json").filename))')
+          pnpm --dir ./generated/apps/cli pack --pack-destination "$PWD/packs" --json > cli-pack.json
+          CLI_TGZ=$(node -e 'process.stdout.write(require("node:path").basename(require("./cli-pack.json").filename))')
+          echo "SDK_TGZ=$SDK_TGZ" >> "$GITHUB_ENV"
+          echo "CLI_TGZ=$CLI_TGZ" >> "$GITHUB_ENV"
+          tar -tzf "packs/$SDK_TGZ" | tee sdk-listing.txt
+          tar -tzf "packs/$CLI_TGZ" | tee cli-listing.txt
 
       - name: Inspect the archive and manifest for core and private material
         shell: bash
@@ -177,34 +182,44 @@ jobs:
           CORE_NAME: '@sample/core'
         run: |
           set -euo pipefail
-          # Only the manifest, the built entry, the typings, the README and the licence.
-          if grep -Ev '^package/(package\.json|README\.md|LICENSE|dist/index\.(js|d\.ts))$' listing.txt; then
-            echo "::error::unexpected files in the packed CLI"
-            exit 1
-          fi
-          rm -rf extracted && mkdir extracted
-          tar -xzf "packs/$TGZ" -C extracted
+          # Recursively permit only manifests, readmes, licenses and built JS/types.
+          for listing in sdk-listing.txt cli-listing.txt; do
+            if grep -Ev '^package/(package\.json|README\.md|LICENSE|dist/index\.(js|d\.ts))$' "$listing"; then
+              echo "::error::unexpected files in $listing"
+              exit 1
+            fi
+          done
+          rm -rf extracted-sdk extracted-cli && mkdir extracted-sdk extracted-cli
+          tar -xzf "packs/$SDK_TGZ" -C extracted-sdk
+          tar -xzf "packs/$CLI_TGZ" -C extracted-cli
           node -e "
             const fs = require('node:fs');
-            const m = JSON.parse(fs.readFileSync('extracted/package/package.json', 'utf8'));
-            const deps = Object.keys(m.dependencies ?? {});
-            if (deps.join(',') !== 'commander') throw new Error('runtime dependencies: ' + deps.join(','));
-            const text = JSON.stringify(m);
-            if (text.includes('workspace:')) throw new Error('workspace protocol in the manifest');
-            if (text.includes(process.env.CORE_NAME)) throw new Error('core named in the manifest');
-            if (!m.bin || !m.bin[process.env.BIN_NAME]) throw new Error('bin does not declare ' + process.env.BIN_NAME);
-            console.log('manifest ok: runtime deps', deps, 'bin', m.bin);
+            const sdk = JSON.parse(fs.readFileSync('extracted-sdk/package/package.json', 'utf8'));
+            const cli = JSON.parse(fs.readFileSync('extracted-cli/package/package.json', 'utf8'));
+            if (Object.keys(sdk.dependencies ?? {}).length) throw new Error('SDK runtime dependencies: ' + JSON.stringify(sdk.dependencies));
+            const deps = cli.dependencies ?? {};
+            if (Object.keys(deps).sort().join(',') !== [process.env.SDK_NAME, 'commander'].sort().join(','))
+              throw new Error('CLI runtime dependencies: ' + JSON.stringify(deps));
+            if (deps[process.env.SDK_NAME] !== '^1.0.0') throw new Error('CLI SDK range: ' + deps[process.env.SDK_NAME]);
+            for (const [label, manifest] of [['SDK', sdk], ['CLI', cli]]) {
+              const text = JSON.stringify(manifest);
+              if (text.includes('workspace:')) throw new Error(label + ' has workspace protocol in its manifest');
+              if (text.includes(process.env.CORE_NAME) || text.includes('@template/core'))
+                throw new Error(label + ' names the private core in its manifest');
+            }
+            if (!cli.bin || !cli.bin[process.env.BIN_NAME]) throw new Error('bin does not declare ' + process.env.BIN_NAME);
+            console.log('SDK and CLI manifests are public-safe; CLI dependencies:', deps);
           "
-          # The built entry must not carry core's name or a sourcemap.
-          if grep -rIl --exclude-dir=node_modules -e "$CORE_NAME" -e '@template/core' extracted; then
-            echo "::error::the packed CLI names the private core package"
+          # Inspect every extracted file for private names/source and source maps.
+          if grep -rIl --exclude-dir=node_modules -e "$CORE_NAME" -e '@template/core' -e 'packages/core/src' -e 'DEFAULT_PREFIX' extracted-sdk extracted-cli; then
+            echo "::error::a public archive contains private core references"
             exit 1
           fi
-          if grep -q 'sourceMappingURL' extracted/package/dist/index.js; then
-            echo "::error::the packed CLI ships a sourcemap reference"
+          if grep -R -q 'sourceMappingURL' extracted-sdk extracted-cli; then
+            echo "::error::a public archive ships a sourcemap reference"
             exit 1
           fi
-          test "$(find extracted -name '*.map' | wc -l)" -eq 0
+          test "$(find extracted-sdk extracted-cli -name '*.map' | wc -l)" -eq 0
 
       - name: Install the tarball in a fresh project outside the workspace and run the bin
         shell: bash
@@ -216,17 +231,21 @@ jobs:
           cd ..
           mkdir install-proof
           cd install-proof
-          cp "$WS/empty-dir/packs/$TGZ" .
+          cp "$WS/empty-dir/packs/$SDK_TGZ" "$WS/empty-dir/packs/$CLI_TGZ" .
           npm init -y > /dev/null
-          npm install --no-audit --no-fund "./$TGZ"
+          npm install --no-audit --no-fund "./$SDK_TGZ"
+          npm install --no-audit --no-fund "./$CLI_TGZ"
 
-          # Core is never fetched from a registry, and the installed CLI has
-          # only its declared runtime dependency.
+          # Neither package depends on the private workspace or registry copy.
           test ! -e "node_modules/$CORE_NAME"
           node -e "
-            const m = require('$CLI_NAME/package.json');
-            if (JSON.stringify(m.dependencies) !== JSON.stringify({ commander: '^15.0.0' }))
-              throw new Error('installed dependencies: ' + JSON.stringify(m.dependencies));
+            const fs = require('node:fs');
+            const sdk = JSON.parse(fs.readFileSync('node_modules/$SDK_NAME/package.json', 'utf8'));
+            const cli = JSON.parse(fs.readFileSync('node_modules/$CLI_NAME/package.json', 'utf8'));
+            if (Object.keys(sdk.dependencies ?? {}).length) throw new Error('SDK deps: ' + JSON.stringify(sdk.dependencies));
+            if (cli.dependencies['$SDK_NAME'] !== '^1.0.0' || cli.dependencies.commander !== '^15.0.0')
+              throw new Error('CLI deps: ' + JSON.stringify(cli.dependencies));
+            if (fs.existsSync('node_modules/$CORE_NAME')) throw new Error('private core was installed');
           "
           test -x "node_modules/.bin/$BIN_NAME" || test -f "node_modules/.bin/$BIN_NAME.cmd"
 
