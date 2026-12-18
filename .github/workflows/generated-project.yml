@@ -3,7 +3,8 @@ name: Generated project
 # Proves that the released DeesseJS CLI can create a project from this
 # repository at an exact ref, and that the generated project renames cleanly
 # and builds on Linux and Windows. It uses a different SDK name, CLI package
-# and binary name than the template defaults. It reads no secret and
+# and binary name than the template defaults. It uses only the built-in
+# read-only GitHub token for the released CLI's API requests and
 # publishes nothing.
 
 on:
@@ -163,12 +164,12 @@ jobs:
         working-directory: empty-dir
         run: |
           set -euo pipefail
-          # npm pack writes a tarball locally. It publishes nothing.
+          # pnpm pack rewrites workspace protocol ranges and writes local tarballs.
           mkdir -p packs
-          npm pack "./generated/packages/${SDK_NAME#*/}" --pack-destination packs --json > sdk-pack.json
-          SDK_TGZ=$(node -p "require('./sdk-pack.json')[0].filename")
-          npm pack ./generated/apps/cli --pack-destination packs --json > cli-pack.json
-          CLI_TGZ=$(node -p "require('./cli-pack.json')[0].filename")
+          pnpm --dir "./generated/packages/${SDK_NAME#*/}" pack --pack-destination "$PWD/packs" --json > sdk-pack.json
+          SDK_TGZ=$(node -p "require('./sdk-pack.json').filename")
+          pnpm --dir ./generated/apps/cli pack --pack-destination "$PWD/packs" --json > cli-pack.json
+          CLI_TGZ=$(node -p "require('./cli-pack.json').filename")
           echo "SDK_TGZ=$SDK_TGZ" >> "$GITHUB_ENV"
           echo "CLI_TGZ=$CLI_TGZ" >> "$GITHUB_ENV"
           tar -tzf "packs/$SDK_TGZ" | tee sdk-listing.txt

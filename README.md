@@ -95,7 +95,7 @@ The separate `pkg.pr.new` preview workflow is also opt-in through the
 | ---------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | **CLI app**      | `apps/cli` — Commander-based entry point, `tsup` build with shebang + ESM + types     | Ships as an installable binary. One source of truth, one bundle path.                             |
 | **SDK library**  | `packages/sdk` — ESM-only, `exports` map, separate build tsconfig, `files` allowlist  | Publishes clean. No source, tests, or configs in the tarball.                                     |
-| **Core library** | `packages/core` — private compatibility facade                                          | Keeps the internal workspace API while the SDK owns the public runtime contract. Never published. |
+| **Core library** | `packages/core` — private compatibility facade                                        | Keeps the internal workspace API while the SDK owns the public runtime contract. Never published. |
 | **Docs site**    | `apps/web` — Next.js 16 + Fumadocs, MDX content, full-text search, `llms.txt`         | Deployable docs from day one, LLM-readable by default.                                            |
 | **Testing**      | Vitest, node environment, globals enabled                                             | Fast, zero-config, ESM-native. CLI gets unit tests and `node:child_process` integration tests.    |
 | **Releases**     | Changesets + publish workflow, off until `NPM_RELEASE_ENABLED` is `true`              | Semver and changelogs are decided in the PR, not at publish time.                                 |
