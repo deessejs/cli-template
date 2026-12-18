@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { formatGreeting } from '@template/core';
+import { formatGreeting } from '@template/sdk';
 
 export function registerGreet(program: Command): void {
   program

@@ -1,13 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-// Core is a private workspace package the CLI inlines at build time. Tests
-// resolve it from source, the same way the build does.
-const coreSource = fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url));
+// Resolve the same public SDK contract used by the built CLI.
+const sdkSource = fileURLToPath(new URL('../../packages/sdk/src/index.ts', import.meta.url));
 
 export default defineConfig({
   resolve: {
-    alias: { '@template/core': coreSource },
+    alias: { '@template/sdk': sdkSource },
   },
   test: {
     globals: true,

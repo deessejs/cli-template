@@ -48,9 +48,6 @@
   ],
   "author": "Nesalia Inc. <hello@nesalia.com>",
   "license": "MIT",
-  "dependencies": {
-    "@template/core": "workspace:*"
-  },
   "devDependencies": {
     "@vitest/coverage-v8": "4.1.11",
     "oxlint": "catalog:",

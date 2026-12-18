@@ -1,1 +1,1 @@
-export { formatGreeting, type GreetingOptions } from './greeting.js';
+export { formatGreeting, type GreetingOptions } from '@template/sdk';

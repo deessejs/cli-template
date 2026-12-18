@@ -7,8 +7,8 @@ describe('helloWorld', () => {
   });
 });
 
-describe('formatGreeting (re-exported from @template/core)', () => {
-  it('passes options through to core', () => {
+describe('formatGreeting (the public SDK contract)', () => {
+  it('formats the greeting from the supplied options', () => {
     expect(formatGreeting({ name: 'David', prefix: 'Hi', shout: true })).toBe('HI, DAVID!');
   });
 });

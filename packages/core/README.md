@@ -1,26 +1,11 @@
 # @template/core
 
-Internal core library shared by `packages/sdk` and `apps/cli`. **Never published.**
-This package holds logic that doesn't belong to either consumer-facing workspace:
-the greeting formatting rules, validation, and other pure helpers.
+Internal compatibility facade for `packages/sdk`. **Never published.** The
+public SDK owns the greeting contract; this package re-exports it for code that
+uses the private workspace API. Neither the SDK nor the CLI depends on this
+package at runtime or embeds its source in a public archive.
 
-Because this package is private, it lives inside the workspace. The SDK consumes
-it via a `workspace:*` reference. The CLI does not depend on it: its build inlines
-this package's source into the CLI bundle (see `apps/cli/tsup.config.ts`), so the
-published CLI never fetches core from a registry. Changes here don't go through
-Changesets and don't appear on npm.
-
-## Layout
-
-```
-.
-├── src/              # Source
-│   ├── greeting.ts   # formatGreeting
-│   └── index.ts      # Public re-exports
-├── tests/            # Vitest suites
-├── tsconfig.json     # Editor / type-check config (noEmit, includes tests)
-└── tsconfig.build.json  # Build config (emits dist/, excludes tests)
-```
+Changes here do not go through Changesets and do not appear on npm.
 
 ## License
 
