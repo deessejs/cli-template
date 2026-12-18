@@ -85,7 +85,9 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path empty-dir | Out-Null
           Set-Location empty-dir
-          $env:NODE_OPTIONS = "--import=$env:RUNNER_TEMP/github-api-auth.mjs"
+          $modulePath = (Resolve-Path "$env:RUNNER_TEMP/github-api-auth.mjs").Path
+          $moduleUrl = ([System.Uri]::new($modulePath)).AbsoluteUri
+          $env:NODE_OPTIONS = "--import=$moduleUrl"
           npx --yes $env:DEESSEJS_CLI template init "https://github.com/$env:GITHUB_REPOSITORY" `
             --ref $env:REF --dir generated --no-install --verbose
 
