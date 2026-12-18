@@ -35,6 +35,11 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      # Known-bad and known-good Next/React fixtures: each bad one must raise
+      # its rule at its severity, so a dropped or downgraded rule fails here.
+      - name: Check lint fixtures
+        run: pnpm lint:fixtures
+
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest

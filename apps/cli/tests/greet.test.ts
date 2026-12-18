@@ -5,7 +5,7 @@ import { registerGreet } from '../src/commands/greet.js';
 function captureStdout(fn: () => void): string {
   const original = process.stdout.write.bind(process.stdout);
   let buffer = '';
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   (process.stdout.write as any) = (chunk: string | Uint8Array) => {
     buffer += typeof chunk === 'string' ? chunk : new TextDecoder().decode(chunk);
     return true;

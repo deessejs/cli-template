@@ -2,6 +2,11 @@ packages:
   - 'packages/*'
   - 'apps/*'
 
+# Pinned lint and format tools, shared by every workspace through `catalog:`.
+catalog:
+  oxfmt: 0.83.0
+  oxlint: 1.98.0
+
 # pnpm 10 blocks dependency lifecycle scripts unless allowlisted here.
 onlyBuiltDependencies:
   - esbuild

@@ -1,5 +1,6 @@
 name: Release
 
+# Keep publishing disabled unless the repository owner explicitly opts in.
 on:
   push:
     branches: [main, staging]
@@ -15,7 +16,7 @@ env:
 jobs:
   publish-canary:
     name: Publish canary
-    if: github.ref == 'refs/heads/staging'
+    if: vars.NPM_RELEASE_ENABLED == 'true' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,7 +52,7 @@ jobs:
 
   publish-stable:
     name: Publish stable
-    if: github.ref == 'refs/heads/main'
+    if: vars.NPM_RELEASE_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

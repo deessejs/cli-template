@@ -1,8 +1,18 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
-# Force Unix line endings for text files
-*.{js,ts,jsx,tsx,json,css,md,yml,yaml,yml} text eol=lf
+# Force Unix line endings for text files. Git does not expand braces, so each
+# extension gets its own line. A brace pattern matched nothing, and on Windows
+# checkouts every text file then came out with CRLF, which Oxfmt rejects.
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
 
 # Denote all files that are truly binary
 *.png binary

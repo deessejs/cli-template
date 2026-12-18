@@ -31,6 +31,7 @@ The release engineer is responsible for managing the flow from `main` to `stagin
 ## Development
 
 - **Commands**: the root scripts run through Turborepo. `pnpm lint`, `pnpm type-check`, `pnpm test:run`, `pnpm build`, and `pnpm format:check` cover the workspace.
+- **Formatting and lint config**: Oxlint (`.oxlintrc.json`) and Oxfmt (`.oxfmtrc.json`) live at the root. `pnpm format` rewrites only the files Git reports as changed and skips deleted ones; `pnpm format:check` never writes. `pnpm lint:fixtures` checks that the Next.js lint rules still fire on known-bad fixtures under `scripts/lint-fixtures/`.
 - **Pre-commit hook**: `.husky/pre-commit` runs `pnpm lint && pnpm turbo type-check`.
 - **Changesets**: for a significant change, run `pnpm changeset` and commit the generated file with your code. Release mechanics are documented in `.changeset/README.md`.
 - **Dependencies**: check for outdated packages with `pnpm outdated --recursive`. Update one package at a time, review major-version changelogs before upgrading, and commit before a bulk update.
