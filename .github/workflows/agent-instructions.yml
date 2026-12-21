@@ -16,7 +16,7 @@ jobs:
     name: Verify AGENTS.md layout
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check AGENTS.md is present and Claude config is absent
         run: |
